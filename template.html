@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>WNA-4 • Stack analyser</title>
+<style>/*STYLES*/</style></head>
+<body>
+<header><div class="bar wrap">
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#057976"/><path d="M7 21h6l4-11 6 20 4-12 2 3h4" fill="none" stroke="white" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/></svg><div>WNA-4<small>Stack analyser</small></div></div>
+<nav aria-label="Main"></nav>
+<div class="tools"><button id="source" onclick="connections()">Connections</button><button id="expand" aria-label="Full screen" title="Full screen"></button></div>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div id="art" aria-hidden="true"></div>
+<div class="copy"><div class="eyebrow"><span></span> WNA-4 &nbsp; / &nbsp; Emissions monitoring</div>
+<h1 id="heading">Stack overview</h1>
+<div class="meta"><strong id="mode">Read only · Stopped</strong><span id="notice" role="status">No equipment connected</span></div></div>
+</section>
+<div id="screen"></div>
+<div class="foot"><span id="security"></span><time id="clock"></time></div>
+</main>
+<dialog id="change" aria-labelledby="changeTitle">
+<form id="changeForm">
+<h2 id="changeTitle"></h2><p id="destination"></p><p id="changeInfo"></p>
+<label id="numberLine">New value <input id="entry" type="number" required min="-2147480000" max="2147480000" step="0.01"></label>
+<p id="sendResult" role="status"></p>
+<footer><button type="button" id="cancel">Cancel</button><button id="send" type="submit">Confirm write</button></footer>
+</form></dialog>
+/*CONNECTIONS*/
+<script>
+'use strict';
+const {pages,channels}=/*MODEL*/;
+const $=id=>document.getElementById(id),screenEl=$('screen');
+let page,feed={},stamp=0;
+const notice=t=>$('notice').textContent=t;
+/*RUNTIME*/

@@ -1,0 +1,190 @@
+{
+  "Strat_Time": {
+    "address": "prot3://RET_MEM?0?time",
+    "access": "READ-WRITE"
+  },
+  "End_Time": {
+    "address": "prot3://RET_MEM?50?time",
+    "access": "READ-WRITE"
+  },
+  "Start_Time1": {
+    "address": "prot3://RET_MEM?101?time",
+    "access": "READ-WRITE"
+  },
+  "End_Time1": {
+    "address": "prot3://RET_MEM?151?time",
+    "access": "READ-WRITE"
+  },
+  "N2O_MIN_VALUE_A-1": {
+    "address": "prot4://1?HREG?400100?float",
+    "access": "READ-WRITE"
+  },
+  "N20_MAX_VALUE_A-1": {
+    "address": "prot4://1?HREG?400102?float",
+    "access": "READ-WRITE"
+  },
+  "NO_MIN_VALUE_A-1": {
+    "address": "prot4://1?HREG?400104?float",
+    "access": "READ-WRITE"
+  },
+  "NO_MAX_VALUE_A-1": {
+    "address": "prot4://1?HREG?400106?float",
+    "access": "READ-WRITE"
+  },
+  "NO2_MIN_VALUE_A-1": {
+    "address": "prot4://1?HREG?400108?float",
+    "access": "READ-WRITE"
+  },
+  "NO2_MAX_VALUE_A-1": {
+    "address": "prot4://1?HREG?400110?float",
+    "access": "READ-WRITE"
+  },
+  "N2O_MID_SPAN_EXPECTED_VALUE_A-1": {
+    "address": "prot4://1?HREG?400112?float",
+    "access": "READ-WRITE"
+  },
+  "EXPECTED_N20_VALUE_A-1": {
+    "address": "prot4://1?HREG?400124?float",
+    "access": "READ-WRITE"
+  },
+  "EXPECTED NO VALUE_A-1": {
+    "address": "prot4://1?HREG?400126?float",
+    "access": "READ-WRITE"
+  },
+  "EXPECTED NO2 VALUE-A-1": {
+    "address": "prot4://1?HREG?400128?float",
+    "access": "READ-WRITE"
+  },
+  "flow": {
+    "address": "prot6://1?HREG?400001?float",
+    "access": "READ-WRITE"
+  },
+  "Maintaince_1": {
+    "address": "prot4://1?OUTP?3?boolean",
+    "access": "READ-WRITE"
+  },
+  "Maintaince_2": {
+    "address": "prot4://1?OUTP?4?boolean",
+    "access": "READ-WRITE"
+  },
+  "N2O_LOW_SPAN_EXPECTED_VALUE_A-1": {
+    "address": "prot4://1?HREG?400134?float",
+    "access": "READ-WRITE"
+  },
+  "Tag1": {
+    "address": "prot4://1?HREG?400113?float",
+    "access": "READ-WRITE"
+  },
+  "N20_MID_SPAN_MIN_VALUE_A1": {
+    "address": "prot4://1?HREG?400138?float",
+    "access": "READ-WRITE"
+  },
+  "N20_MID_SPAN_MAX_VALUE_A1": {
+    "address": "prot4://1?HREG?400140?float",
+    "access": "READ-WRITE"
+  },
+  "N20_LOW_SPAN_MAX_VALUE_A1": {
+    "address": "prot4://1?HREG?400148?float",
+    "access": "READ-WRITE"
+  },
+  "N20_LOW_SPAN_MIN_VALUE_A1": {
+    "address": "prot4://1?HREG?400146?float",
+    "access": "READ-WRITE"
+  },
+  "DRIFT_CHECK_CYCLE_CMD": {
+    "address": "prot6://1?OUTP?4?boolean",
+    "access": "READ-WRITE"
+  },
+  "DRIFT_CYCLE_CHECK": {
+    "address": "prot6://1?INP?100004?boolean",
+    "access": "READ-WRITE"
+  },
+  "ZERO_DRIFT_CYCLE": {
+    "address": "prot6://1?INP?100001?boolean",
+    "access": "READ-WRITE"
+  },
+  "ZERO_DRIFT_CYCLE_CMD": {
+    "address": "prot6://1?OUTP?1?boolean",
+    "access": "READ-WRITE"
+  },
+  "MID_DRIFT_CYCLE": {
+    "address": "prot6://1?INP?100002?boolean",
+    "access": "READ-WRITE"
+  },
+  "MID_DRIFT_CYCLE_CMD": {
+    "address": "prot6://1?OUTP?2?boolean",
+    "access": "READ-WRITE"
+  },
+  "SPAN_DRIFT_CYCLE": {
+    "address": "prot6://1?INP?100003?boolean",
+    "access": "READ-WRITE"
+  },
+  "SPAN_DRIFT_CYCLE_CMD": {
+    "address": "prot6://1?OUTP?3?boolean",
+    "access": "READ-WRITE"
+  },
+  "Stack_Flow_Meter_Validation_Bit": {
+    "address": "prot4://1?OUTP?1?boolean",
+    "access": "READ-WRITE"
+  },
+  "Stack_Flow_Measure_Mode": {
+    "address": "prot4://1?OUTP?2?boolean",
+    "access": "READ-WRITE"
+  },
+  "Analyser/N2O_VALUE": {
+    "address": "prot2://1?IREG?300001?float",
+    "access": "READ"
+  },
+  "Analyser/NO_VALUE": {
+    "address": "prot2://1?IREG?300003?float",
+    "access": "READ"
+  },
+  "Analyser/NO2_VALUE": {
+    "address": "prot2://1?IREG?300005?float",
+    "access": "READ"
+  },
+  "VALIDATION_MODE_BIT": {
+    "address": "prot1://1?OUTP?43?boolean",
+    "access": "READ-WRITE"
+  },
+  "ZERO_CAL_HMI": {
+    "address": "prot1://1?OUTP?39?boolean",
+    "access": "READ-WRITE"
+  },
+  "LOW_POINT_VALIDATION_HMI": {
+    "address": "prot1://1?OUTP?45?boolean",
+    "access": "READ-WRITE"
+  },
+  "MID_POINT_VALIDATION_HMI": {
+    "address": "prot1://1?OUTP?47?boolean",
+    "access": "READ-WRITE"
+  },
+  "HIGH_POINT_VALIDATION_HMI": {
+    "address": "prot1://1?OUTP?49?boolean",
+    "access": "READ-WRITE"
+  },
+  "PRB1_MEAS_BIT": {
+    "address": "prot1://1?OUTP?35?boolean",
+    "access": "READ-WRITE"
+  },
+  "ZERO_CAL_ON": {
+    "address": "prot1://1?OUTP?40?boolean",
+    "access": "READ"
+  },
+  "N2O_LOW_VAL_ON": {
+    "address": "prot1://1?OUTP?46?boolean",
+    "access": "READ"
+  },
+  "N2O_MID_VAL_ON": {
+    "address": "prot1://1?OUTP?48?boolean",
+    "access": "READ"
+  },
+  "N2O_HIGH_VAL_ON": {
+    "address": "prot1://1?OUTP?50?boolean",
+    "access": "READ"
+  },
+  "PRB1_MEAS": {
+    "address": "prot1://1?OUTP?36?boolean",
+    "access": "READ"
+  }
+}

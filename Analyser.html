@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>WNA-4 • Stack analyser</title>
+<style>*{box-sizing:border-box}
+:root{font:15px/1.45 "Segoe UI",Arial,sans-serif;color:#172c40;background:#f1f5f8;--muted:#586c7f;--edge:#dce5ec;--accent:#067773;--navy:#102c44}
+body,h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #d5e0e7;border-radius:9px;background:white;cursor:pointer;font-weight:600;padding:10px 16px;transition:background .15s,border-color .15s}
+button:disabled{cursor:default;color:#607281;background:#edf2f5;border-color:#e0e7ec}
+button:enabled:hover{background:#e9f6f6;border-color:#80bfbd}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f9ad7;outline-offset:2px}
+svg{flex:none;vertical-align:middle}
+.wrap{width:min(92%,1410px);margin:auto}
+header{background:white;border-bottom:1px solid var(--edge)}
+.bar,.brand,nav,.tools,.meta,.eyebrow,.foot,.line,.sectionTitle,.status,.device,.title,.control,.mainValue,.tileTop,.rowLabel{display:flex;align-items:center}
+.bar{gap:clamp(20px,5vw,88px);min-height:80px}
+.brand{gap:11px;font-size:20px;font-weight:750;line-height:1.15;letter-spacing:-.5px;white-space:nowrap}
+.brand small{display:block;font-size:12px;letter-spacing:.1px;font-weight:500;color:var(--muted);margin-top:3px}
+nav{align-self:stretch;gap:clamp(10px,2.2vw,42px)}
+nav button{border:0;border-radius:0;align-self:stretch;padding:0 3px;background:none;color:var(--muted);position:relative;white-space:nowrap}
+nav button[aria-current]{color:var(--accent)}
+nav button[aria-current]:after{position:absolute;content:'';bottom:0;height:3px;background:#008985;width:100%;border-radius:3px 3px 0 0}
+.tools{margin-left:auto;gap:10px}
+#source,#start,#send,.maintenance button:enabled{background:var(--accent);color:white;border-color:var(--accent)}
+#source:hover,#start:hover,#send:hover,.maintenance button:enabled:hover{background:#005e5b}
+#expand{padding:11px}
+.hero{isolation:isolate;position:relative;background:linear-gradient(112deg,#0e263e 15%,#103951 65%,#0c5962);border-radius:18px;color:white;overflow:hidden;margin:28px 0 22px}
+.copy{padding:clamp(25px,2.5vw,40px) clamp(24px,3vw,48px)}
+#art{position:absolute;right:0;bottom:0;height:100%;width:61%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 26%)}
+#art svg{position:absolute;right:0;bottom:0;min-width:100%;height:100%}
+.eyebrow{font-size:12px;letter-spacing:1.8px;font-weight:650;text-transform:uppercase;color:#89e5dc;gap:9px}
+.eyebrow span{height:2px;width:23px;background:currentColor}
+h1{font-size:clamp(32px,3.2vw,48px);letter-spacing:-1.3px;line-height:1.2;margin:10px 0 20px;font-weight:650}
+.meta{gap:14px;color:#d2e1eb;flex-wrap:wrap;font-size:14px}
+#mode,.status{display:inline-flex;gap:8px;align-items:center;border-radius:40px;padding:5px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+#mode{background:#ffffff14;color:#ffdd9d;border:1px solid #ffffff26}
+#mode:before,.status:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+#mode[data-state=live]{color:#83efe3}
+#mode[data-state=armed]{color:#fff;background:#a6460b}
+#screen,.panel,.tiles,.split,.controlGrid,.settings{display:grid;gap:20px}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel,.tile,.control{background:white;border:1px solid var(--edge);border-radius:15px;box-shadow:0 2px 4px #16334c05}
+.tile,.panel{padding:clamp(18px,1.7vw,26px)}
+.tileTop,.line,.sectionTitle,.foot{justify-content:space-between;gap:10px}
+.symbol{height:44px;width:44px;display:grid;place-items:center;border-radius:12px;background:var(--pale,#edf4f8);color:var(--tone,#43647d)}
+.tile h2{font-size:23px;line-height:1.2}
+h2{font-size:19px;line-height:1.35;letter-spacing:-.45px;font-weight:650}
+h3{font-size:15px;font-weight:600}
+small,.hint,.foot{color:var(--muted);font-size:13px}
+.tile small{display:block;margin-top:3px}
+.mainValue{gap:10px;margin-top:20px;align-items:baseline}
+.mainValue input{width:1.1em;min-width:0;max-width:75%;padding:0;background:none;border:0;font-size:clamp(30px,3vw,42px);letter-spacing:-1.4px;line-height:1.16;color:var(--navy);font-weight:650;font-variant-numeric:tabular-nums}
+.mainValue span{color:var(--muted);font-size:15px;font-weight:500}
+.split{grid-template-columns:1.9fr 1fr}
+.panel{gap:0;align-content:start;min-width:0}
+.title{gap:10px}
+.title svg{color:var(--accent)}
+.sectionTitle{padding-bottom:18px}
+.device{gap:12px;display:grid;grid-template-columns:auto 1.4fr 1fr auto;border-top:1px solid #e7edf1;min-height:60px}
+.device:last-child{margin-bottom:-9px}
+.device .symbol{width:34px;height:34px;border-radius:9px}
+.ip{font-size:13px;font-family:Consolas,monospace;color:var(--muted)}
+.status{background:#edf2f6;color:#586d80}
+.status.good{color:#067259;background:#dcf7ec}
+.status.bad{color:#9b480c;background:#fff1dc}
+.maintenance{align-content:stretch;grid-template-rows:auto 1fr auto;gap:17px}
+.maintenance .sectionTitle{padding:0}
+.maintenance .line{border-block:1px solid #e7edf1;padding:14px 0}
+.maintenance button{width:100%}
+.foot{margin:20px 0 28px;font-size:13px}
+.foot span,.foot time{display:inline-flex;align-items:center;gap:8px}
+.controlGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0}
+.control,.control:disabled{padding:20px;text-align:left;justify-content:start;background:#fff;color:var(--navy);gap:14px;min-height:95px}
+.control:disabled{background:#f8fafc;color:#4f6172}
+.control .status{margin-left:auto}
+.control .detail{display:grid;gap:3px}
+.control small{font-weight:400}
+.control[aria-pressed=true]{border-color:#63bf9f;background:#f1fff9}
+.settings{grid-template-columns:1.45fr repeat(3,1fr) .5fr;gap:14px;align-items:center}
+.settings>div{display:contents}
+.settings input,input,select{background:#fff;border:1px solid #ccd8e1;border-radius:7px;padding:9px;min-width:0}
+.settings input{width:100%;text-align:center;font-weight:600;font-size:18px;background:#f4f7fa}
+.settings input[tabindex="0"]{background:#eefbfa;cursor:pointer;border-color:#75bdbb}
+.settings .caption{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:center}
+.settings .caption:first-child{text-align:left}
+.rowLabel{font-weight:600}
+.settings+.hint{margin-top:22px}
+dialog{width:min(95vw,1060px);max-height:94dvh;padding:clamp(16px,3vw,34px);border:0;border-radius:16px;color:inherit;box-shadow:0 25px 90px #102c4433}
+dialog::backdrop{background:#081d34a1}
+dialog h2{font-size:24px}
+dialog p{margin:15px 0;color:#43576a;overflow-wrap:anywhere}
+dialog label{font-weight:600}
+dialog input[type=number]{width:96px}
+dialog input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);vertical-align:middle}
+#change{max-width:540px}
+#entry{width:100%;margin-top:6px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th,td{padding:9px 7px;border-bottom:1px solid var(--edge)}
+th{background:#edf3f7;font-weight:600}
+td:last-child{overflow-wrap:anywhere}
+footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:22px}
+#message,#sendResult{font-weight:600;color:#92420e;margin-top:12px}
+@media(max-width:1050px){
+.bar{gap:16px;flex-wrap:wrap;padding-top:14px}.tools{margin-left:auto}nav{order:3;width:100%;height:46px;justify-content:space-around}
+.hero{margin-top:18px}.split{grid-template-columns:1.6fr 1fr}.ip{font-size:12px}.device{gap:8px}.device .symbol{display:none}.device{grid-template-columns:1.15fr 1fr auto}
+#screen,.split,.tiles,.controlGrid{gap:12px}.tile{padding:16px}.tileTop{gap:4px}.symbol{width:36px;height:36px}
+}
+@media(max-width:820px){
+.split{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.controlGrid{grid-template-columns:1fr}
+#art{opacity:.45;width:54%}.meta{font-size:13px}.device .symbol{display:grid}.device{grid-template-columns:auto 1.2fr 1fr auto}
+}
+@media(max-width:600px){
+.wrap{width:94%}.bar{gap:8px}.brand{font-size:17px;gap:7px}.brand svg{width:32px}.brand small{font-size:11px}
+.tools{gap:5px}.tools button{font-size:13px;padding:9px}#expand{padding:9px}nav{gap:5px}nav button{font-size:13px}nav button svg{display:none}
+.eyebrow{font-size:10px;letter-spacing:1px}.copy{padding:21px 17px}.hero{margin:14px 0}.meta{display:grid;gap:7px;justify-items:start}
+#art{opacity:.23}.tile{padding:14px}.tile h2{font-size:20px}.tile small{font-size:12px}.tileTop{align-items:start}.tile .symbol{width:27px;height:27px;border-radius:8px}.tile svg{width:18px}
+.mainValue{margin-top:11px;gap:6px}.mainValue span{font-size:13px}.device{grid-template-columns:1fr auto;gap:0;min-height:69px;padding:8px 0}.device .symbol{display:none}.device .status{grid-column:2;grid-row:1/3}.ip{grid-column:1}
+.foot{align-items:start;flex-direction:column}.settings{display:block}.settings>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:11px 0;border-top:1px solid var(--edge)}
+.settings .caption{display:none}.rowLabel{grid-column:1/3}.settings small{grid-column:3;grid-row:1;text-align:right}.settings label:before{content:attr(data-caption);display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.control{padding:12px;gap:7px}.control .symbol{display:none}.status{font-size:11px;padding:5px 8px}.sectionTitle{flex-wrap:wrap}.control .detail{font-size:14px}
+}
+
+#art svg{width:auto;min-width:0}
+.device .status{white-space:normal;overflow-wrap:anywhere;max-width:170px}
+.device h3,.device .ip{overflow-wrap:anywhere}
+.mainValue{container-type:inline-size}
+.mainValue input{flex-shrink:1}
+#connections h2:focus{outline:0}
+@media(min-width:821px) and (max-height:850px){
+ .bar{min-height:68px}.hero{margin:18px 0}.copy{padding:20px 30px}h1{font-size:36px;margin:6px 0 13px}
+ #screen,.controlGrid{gap:14px}.panel,.tile{padding:18px}.sectionTitle{padding-bottom:14px}
+ .device{min-height:54px}.mainValue{margin-top:12px}.foot{margin:14px 0}
+ .control{min-height:82px;padding:14px}.controlGrid{margin:14px 0}
+}
+@media(min-width:821px) and (max-height:700px){
+ .hero{margin:10px 0}.copy{padding:13px 24px}h1{font-size:30px}.device{min-height:46px}
+ .panel,.tile{padding:13px 17px}.control{min-height:68px;padding:10px 14px}.mainValue{margin-top:6px}
+ .settings{gap:8px}.maintenance{gap:10px}.foot{margin:9px 0}
+}
+@media(max-width:950px){
+ #connections table,#connections tbody{display:block}
+ #connections thead{display:none}
+ #connections tr{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px;border:1px solid var(--edge);border-radius:10px;margin-bottom:12px}
+ #connections td{padding:0;min-width:0;border:0}
+ #connections td:first-child{grid-column:1/3;grid-row:1;text-align:right;justify-self:end}
+ #connections td:nth-child(2){grid-column:1/3;grid-row:1;justify-self:start;font-weight:600}
+ #connections td small,#connections td br{display:none}
+ #connections td:nth-child(3),#connections td:last-child{grid-column:1/3}
+ #connections td:last-child{color:var(--muted)}
+ #connections td:before{display:block;font-size:12px;color:var(--muted)}
+ #connections td:nth-child(3):before{content:'IPv4 address'}
+ #connections td:nth-child(4):before{content:'Port'}
+ #connections td:nth-child(5):before{content:'Unit ID'}
+ #connections td:nth-child(6):before{content:'Float order'}
+ #connections td input:not([type=checkbox]),#connections select{width:100%}
+ #connections footer{display:grid;grid-template-columns:repeat(2,1fr)}
+ #connections footer button{font-size:13px;padding:10px 5px}
+}
+@media(max-width:370px){
+ .tools{gap:3px}.tools button{padding:7px;font-size:12px}#expand{padding:7px}
+ .tile .symbol{display:none}nav button{font-size:12px}
+}
+
+</style></head>
+<body>
+<header><div class="bar wrap">
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#057976"/><path d="M7 21h6l4-11 6 20 4-12 2 3h4" fill="none" stroke="white" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/></svg><div>WNA-4<small>Stack analyser</small></div></div>
+<nav aria-label="Main"></nav>
+<div class="tools"><button id="source" onclick="connections()">Connections</button><button id="expand" aria-label="Full screen" title="Full screen"></button></div>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div id="art" aria-hidden="true"><svg viewBox="0 0 780 220" preserveAspectRatio="xMaxYMax slice" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="mesh" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#93deec" stroke-opacity=".11"/></pattern><linearGradient id="steel"><stop stop-color="#164458"/><stop offset=".6" stop-color="#287085"/><stop offset="1" stop-color="#15394e"/></linearGradient></defs><rect width="780" height="220" fill="url(#mesh)"/><circle cx="590" cy="173" r="143" fill="#32cbbb" opacity=".09"/><circle cx="590" cy="173" r="143" fill="none" stroke="#77d0cf" stroke-opacity=".25" stroke-dasharray="3 6"/><path d="M0 220V133h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M21 220V159h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M42 220V185h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M63 220V158h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M84 220V184h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M105 220V157h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M126 220V183h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M147 220V156h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M168 220V182h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M189 220V155h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M210 220V181h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M231 220V154h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M252 220V180h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M273 220V153h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M294 220V179h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M315 220V152h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M336 220V178h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M357 220V151h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M378 220V177h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M399 220V150h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M420 220V176h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M441 220V149h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M462 220V175h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M483 220V148h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M504 220V174h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M525 220V147h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M546 220V173h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M567 220V146h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M588 220V172h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M609 220V145h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M630 220V171h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M651 220V144h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M672 220V170h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M693 220V143h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M714 220V169h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M735 220V142h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M756 220V168h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M777 220V141h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M798 220V167h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><g opacity=".66" transform="translate(242 117)"><path d="M0 160V0h9v160M-4 160V-8M-8 15H13M-8 33H13M-8 51H13" stroke="#4b9ca9" stroke-width="1" fill="#10344c"/></g><g opacity=".66" transform="translate(408 78)"><path d="M0 160V0h9v160M-4 160V-8M-8 15H13M-8 33H13M-8 51H13" stroke="#4b9ca9" stroke-width="1" fill="#10344c"/></g><g opacity=".66" transform="translate(695 90)"><path d="M0 160V0h9v160M-4 160V-8M-8 15H13M-8 33H13M-8 51H13" stroke="#4b9ca9" stroke-width="1" fill="#10344c"/></g><g opacity=".66" transform="translate(752 60)"><path d="M0 160V0h9v160M-4 160V-8M-8 15H13M-8 33H13M-8 51H13" stroke="#4b9ca9" stroke-width="1" fill="#10344c"/></g><g transform="translate(305 148)"><path d="M0 100V0Q45.0 -30 90 0V100M0 0h90M0 9h90" stroke="#76b9c7" stroke-width="1" fill="url(#steel)"/><path d="M10 80V-9h7v89" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 0h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 6h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 12h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 18h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 24h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 30h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 36h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 42h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 48h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 54h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 60h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 66h7" stroke="#6eb7c3" stroke-width="1" fill="none"/></g><g transform="translate(654 137)"><path d="M0 100V0Q41.0 -30 82 0V100M0 0h82M0 9h82" stroke="#76b9c7" stroke-width="1" fill="url(#steel)"/><path d="M10 80V-9h7v89" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 0h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 6h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 12h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 18h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 24h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 30h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 36h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 42h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 48h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 54h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 60h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 66h7" stroke="#6eb7c3" stroke-width="1" fill="none"/></g><g transform="translate(493 155)"><path d="M0 100V0Q47.5 -30 95 0V100M0 0h95M0 9h95" stroke="#76b9c7" stroke-width="1" fill="url(#steel)"/><path d="M10 80V-9h7v89" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 0h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 6h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 12h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 18h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 24h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 30h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 36h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 42h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 48h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 54h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 60h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 66h7" stroke="#6eb7c3" stroke-width="1" fill="none"/></g><g transform="translate(204 181)"><path d="M0 100V0Q37.5 -30 75 0V100M0 0h75M0 9h75" stroke="#76b9c7" stroke-width="1" fill="url(#steel)"/><path d="M10 80V-9h7v89" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 0h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 6h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 12h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 18h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 24h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 30h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 36h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 42h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 48h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 54h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 60h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 66h7" stroke="#6eb7c3" stroke-width="1" fill="none"/></g><g transform="translate(451 59)"><path d="M-6 200L0 0h20l6 200" stroke="#a2d4df" stroke-width="1" fill="url(#steel)"/><path d="M-0.3 1h20.6v14h-20.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-1.3 33h22.6v14h-22.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-2.3 65h24.6v14h-24.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-10 5h40v6h-40zM-8 11v185M-3 11v185M-12 93h44v7h-44z" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 16h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 21h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 26h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 31h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 36h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 41h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 46h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 51h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 56h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 61h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 66h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 71h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 76h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 81h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 86h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 91h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 96h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 101h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 106h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 111h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 116h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 121h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 126h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 131h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 136h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 141h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 146h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 151h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 156h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 161h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 166h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 171h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 176h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 181h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 186h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 191h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><circle cx="10.0" cy="-5" r="3" fill="#ffc87f"/></g><g transform="translate(598 24)"><path d="M-6 200L0 0h30l6 200" stroke="#a2d4df" stroke-width="1" fill="url(#steel)"/><path d="M-0.3 1h30.6v14h-30.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-1.3 33h32.6v14h-32.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-2.3 65h34.6v14h-34.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-10 5h50v6h-50zM-8 11v185M-3 11v185M-12 93h54v7h-54z" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 16h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 21h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 26h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 31h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 36h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 41h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 46h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 51h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 56h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 61h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 66h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 71h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 76h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 81h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 86h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 91h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 96h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 101h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 106h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 111h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 116h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 121h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 126h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 131h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 136h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 141h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 146h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 151h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 156h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 161h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 166h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 171h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 176h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 181h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 186h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 191h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><circle cx="15.0" cy="-5" r="3" fill="#ffc87f"/></g><g transform="translate(282 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><g transform="translate(380 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><g transform="translate(526 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><g transform="translate(678 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><g transform="translate(739 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><path d="M100 174H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v24q0 10 10 10H790" stroke="#80c1cd" stroke-width="6" fill="none"/><path d="M100 174H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v24q0 10 10 10H790" stroke="#1c5266" stroke-width="4" fill="none"/><path d="M100 186H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v36q0 10 10 10H790" stroke="#80c1cd" stroke-width="6" fill="none"/><path d="M100 186H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v36q0 10 10 10H790" stroke="#1c5266" stroke-width="4" fill="none"/><path d="M100 198H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v48q0 10 10 10H790" stroke="#80c1cd" stroke-width="6" fill="none"/><path d="M100 198H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v48q0 10 10 10H790" stroke="#1c5266" stroke-width="4" fill="none"/><path d="M125 225v-44h78v44M125 181l40-13 38 13" stroke="#65adbd" stroke-width="1" fill="#12394c"/><path d="M134 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M147 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M160 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M173 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M186 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M330 225v-44h78v44M330 181l40-13 38 13" stroke="#65adbd" stroke-width="1" fill="#12394c"/><path d="M339 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M352 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M365 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M378 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M391 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M565 225v-44h78v44M565 181l40-13 38 13" stroke="#65adbd" stroke-width="1" fill="#12394c"/><path d="M574 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M587 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M600 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M613 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M626 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M714 225v-44h78v44M714 181l40-13 38 13" stroke="#65adbd" stroke-width="1" fill="#12394c"/><path d="M723 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M736 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M749 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M762 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M775 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/></svg></div>
+<div class="copy"><div class="eyebrow"><span></span> WNA-4 &nbsp; / &nbsp; Emissions monitoring</div>
+<h1 id="heading">Stack overview</h1>
+<div class="meta"><strong id="mode">Read only · Stopped</strong><span id="notice" role="status">No equipment connected</span></div></div>
+</section>
+<div id="screen"></div>
+<div class="foot"><span id="security"></span><time id="clock"></time></div>
+</main>
+<dialog id="change" aria-labelledby="changeTitle">
+<form id="changeForm">
+<h2 id="changeTitle"></h2><p id="destination"></p><p id="changeInfo"></p>
+<label id="numberLine">New value <input id="entry" type="number" required min="-2147480000" max="2147480000" step="0.01"></label>
+<p id="sendResult" role="status"></p>
+<footer><button type="button" id="cancel">Cancel</button><button id="send" type="submit">Confirm write</button></footer>
+</form></dialog>
+<dialog id="connections">
+<h2 tabindex="-1" autofocus>Device connections</h2>
+<p id="intro">Choose devices and verify their addresses before starting. Writes start locked. Enable them only after checking the device, addresses and byte order.</p>
+<form id="devices"><div style="overflow:auto"><table>
+<thead><tr><th>Use</th><th>Device</th><th>IPv4 address</th><th>Port</th><th>Unit ID</th><th>Float</th><th>Status</th></tr></thead>
+<tbody id="endpoints"></tbody></table></div>
+<p>Modbus TCP uses the project register map. Set each float order from the device documentation. ABCD means the first received byte is the most significant byte.</p>
+<p>Gas analyser · FC04 input registers (base 1) — N₂O 1, NO 3, NO₂ 5. The PLC handles validation only. Auto-calibration is disabled.</p>
+<p><label>PLC validation pulse (ms) <input id="plcpulseMs" type="number" step="1" min="1" max="5000" placeholder="Unset"></label> Leave blank to lock analyser commands. Use the PLC-approved duration.</p>
+<p><label>Flow drift pulse (ms) <input id="flowpulseMs" type="number" step="1" min="1" max="5000" placeholder="Unset"></label> Use the flow meter’s specified duration. Leave blank to lock cycle starts.</p>
+<p><label><input type="checkbox" id="armed"> Enable writes for this connection</label> • Values, outlet maintenance, flow modes, drift cycles and mapped PLC validation commands</p>
+<footer><button type="button" id="stop">Stop polling</button><button type="button" id="save">Save &amp; stop</button><button id="start">Save &amp; connect</button><button type="button" onclick="$('connections').close()">Close</button></footer>
+<div role="alert" id="message"></div>
+</form></dialog>
+
+<script>
+'use strict';
+const {pages,channels}={"pages": {"main menu": {"items": [{"x": 882.29, "y": 265.29, "w": 160.75, "h": 86.0, "tag": "Analyser/N2O_VALUE", "digits": 2, "edit": false, "size": 24, "low": -3.40282e+38, "high": 3.40282e+38, "color": "rgb(175,238,238)"}, {"x": 408.0, "y": 867.21, "w": 353.0, "h": 101.0, "action": "LoadPageAction", "target": "validation", "links": {}, "label": "VALIDATION", "size": 32, "colors": ["#004688", "#00aa00"], "maintained": false, "rounded": true}, {"x": 26.0, "y": 867.21, "w": 353.0, "h": 101.0, "action": "LoadPageAction", "target": "values", "links": {}, "label": "VALUES", "size": 32, "colors": ["#004688", "#00aa00"], "maintained": false, "rounded": true}, {"x": 879.57, "y": 380.29, "w": 160.75, "h": 86.0, "tag": "Analyser/NO_VALUE", "digits": 2, "edit": false, "size": 24, "low": -3.40282e+38, "high": 3.40282e+38, "color": "rgb(175,238,238)"}, {"x": 879.57, "y": 590.43, "w": 160.75, "h": 86.0, "tag": "flow", "digits": 2, "edit": false, "size": 24, "low": -3.40282e+38, "high": 3.40282e+38, "color": "rgb(175,238,238)"}, {"x": 800.67, "y": 719.5, "w": 352.5, "h": 101.0, "links": {"value": "Maintaince_2", "upColor": "Maintaince_2"}, "label": "Maintaince Outlet", "size": 32, "colors": ["#004688", "#ff0000"], "maintained": true, "rounded": true}, {"x": 785.0, "y": 867.21, "w": 353.0, "h": 101.0, "action": "LoadPageAction", "target": "drift validation", "links": {}, "label": "VALIDATION FT", "size": 32, "colors": ["#004688", "#00aa00"], "maintained": false, "rounded": true}, {"x": 881.0, "y": 478.29, "w": 160.75, "h": 86.0, "tag": "Analyser/NO2_VALUE", "digits": 2, "edit": false, "size": 24, "low": -3.40282e+38, "high": 3.40282e+38, "color": "rgb(175,238,238)"}]}, "values": {"items": [{"x": 35.21, "y": 875.0, "w": 240.0, "h": 101.0, "action": "LoadPageAction", "target": "validation", "links": {}, "label": "VALIDATION", "size": 32, "colors": ["#004688", "#00aa00"], "maintained": false, "rounded": true}, {"x": 353.96, "y": 875.0, "w": 219.0, "h": 101.0, "action": "LoadPageAction", "target": "main menu", "links": {}, "label": "HOME", "size": 32, "colors": ["#004688", "#00aa00"], "maintained": false, "rounded": true}, {"x": 485.69, "y": 313.71, "w": 216.0, "h": 65.0, "tag": "NO_MIN_VALUE_A-1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 777.81, "y": 317.86, "w": 216.0, "h": 65.0, "tag": "NO_MAX_VALUE_A-1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 1069.93, "y": 317.86, "w": 216.0, "h": 65.0, "tag": "EXPECTED NO VALUE_A-1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 1069.93, "y": 463.86, "w": 216.0, "h": 65.0, "tag": "N2O_LOW_SPAN_EXPECTED_VALUE_A-1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 777.81, "y": 463.86, "w": 216.0, "h": 65.0, "tag": "N20_LOW_SPAN_MAX_VALUE_A1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 485.69, "y": 463.86, "w": 216.0, "h": 65.0, "tag": "N20_LOW_SPAN_MIN_VALUE_A1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 1069.93, "y": 609.86, "w": 216.0, "h": 65.0, "tag": "N2O_MID_SPAN_EXPECTED_VALUE_A-1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 777.81, "y": 609.86, "w": 216.0, "h": 65.0, "tag": "N20_MID_SPAN_MAX_VALUE_A1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 485.69, "y": 609.86, "w": 216.0, "h": 65.0, "tag": "N20_MID_SPAN_MIN_VALUE_A1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 485.69, "y": 748.86, "w": 216.0, "h": 65.0, "tag": "N2O_MIN_VALUE_A-1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 777.81, "y": 748.86, "w": 216.0, "h": 65.0, "tag": "N20_MAX_VALUE_A-1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}, {"x": 1069.93, "y": 748.86, "w": 216.0, "h": 65.0, "tag": "EXPECTED_N20_VALUE_A-1", "digits": 2, "edit": true, "size": 32, "low": -2147480000.0, "high": 2147480000.0, "color": "rgb(175,238,238)"}]}, "validation": {"items": [{"x": 10.68, "y": 869.0, "w": 240.52, "h": 110.0, "action": "LoadPageAction", "target": "main menu", "links": {}, "label": "HOME", "size": 32, "colors": ["#004688", "#008842"], "maintained": false, "rounded": true}, {"x": 754.86, "y": 408.43, "w": 441.0, "h": 102.0, "links": {"value": "LOW_POINT_VALIDATION_HMI", "upColor": "N2O_LOW_VAL_ON"}, "label": "N2O LOW  20-30%", "size": 32, "colors": ["#004688", "#008842"], "maintained": false, "rounded": false}, {"x": 754.86, "y": 108.43, "w": 441.0, "h": 102.0, "links": {"value": "VALIDATION_MODE_BIT", "upColor": null}, "label": "VALIDATION MODE", "size": 32, "colors": ["#004688", "#008842"], "maintained": false, "rounded": false}, {"x": 754.86, "y": 258.43, "w": 441.0, "h": 102.0, "links": {"value": "ZERO_CAL_HMI", "upColor": "ZERO_CAL_ON"}, "label": "N2 ZERO %", "size": 32, "colors": ["#004688", "#008842"], "maintained": false, "rounded": false}, {"x": 754.86, "y": 558.43, "w": 441.0, "h": 102.0, "links": {"value": "MID_POINT_VALIDATION_HMI", "upColor": "N2O_MID_VAL_ON"}, "label": "N2O MID 50-60%", "size": 32, "colors": ["#004688", "#008842"], "maintained": false, "rounded": false}, {"x": 754.86, "y": 708.43, "w": 441.0, "h": 102.0, "links": {"value": "HIGH_POINT_VALIDATION_HMI", "upColor": "N2O_HIGH_VAL_ON"}, "label": "N2O SPAN 80-100%", "size": 32, "colors": ["#004688", "#008842"], "maintained": false, "rounded": false}, {"x": 613.86, "y": 861.43, "w": 670.0, "h": 121.5, "links": {"value": "PRB1_MEAS_BIT", "upColor": "PRB1_MEAS"}, "label": "MEASURE MODE WNA-4 STACK ANALYZER", "size": 32, "colors": ["#004688", "#008842"], "maintained": false, "rounded": false}]}, "drift validation": {"items": [{"x": 673.5, "y": 738.0, "w": 441.0, "h": 102.0, "action": "ResetBitAction", "target": "", "links": {"value": "Stack_Flow_Measure_Mode", "upColor": "Stack_Flow_Measure_Mode", "tagSrc": "Stack_Flow_Meter_Validation_Bit"}, "label": "MESURE MODE FT-5101 STACK FLOW", "size": 32, "colors": ["#ff0000", "#00aa00"], "maintained": true, "rounded": false}, {"x": 10.68, "y": 869.0, "w": 240.52, "h": 110.0, "action": "LoadPageAction", "target": "main menu", "links": {}, "label": "HOME", "size": 32, "colors": ["#004688", "#00aa00"], "maintained": false, "rounded": true}, {"x": 680.0, "y": 207.6, "w": 441.0, "h": 102.0, "links": {"disabled": "Stack_Flow_Measure_Mode", "visibility": "Stack_Flow_Meter_Validation_Bit", "value": "ZERO_DRIFT_CYCLE_CMD", "upColor": "ZERO_DRIFT_CYCLE"}, "label": "START ZERO DRIFT CHECK", "size": 32, "colors": ["#ff0000", "#00aa00"], "maintained": false, "rounded": false}, {"x": 680.0, "y": 343.2, "w": 441.0, "h": 102.0, "links": {"disabled": "Stack_Flow_Measure_Mode", "visibility": "Stack_Flow_Meter_Validation_Bit", "value": "MID_DRIFT_CYCLE_CMD", "upColor": "MID_DRIFT_CYCLE"}, "label": "START MID-SPAN DRIFT CHECK", "size": 32, "colors": ["#ff0000", "#00aa00"], "maintained": false, "rounded": false}, {"x": 680.0, "y": 606.4, "w": 441.0, "h": 102.0, "links": {"disabled": "Stack_Flow_Measure_Mode", "visibility": "Stack_Flow_Meter_Validation_Bit", "value": "DRIFT_CHECK_CYCLE_CMD", "upColor": "DRIFT_CYCLE_CHECK"}, "label": "START DRIFT CHECK CYCLE", "size": 32, "colors": ["#ff0000", "#00aa00"], "maintained": false, "rounded": false}, {"x": 680.0, "y": 474.8, "w": 441.0, "h": 102.0, "links": {"disabled": "Stack_Flow_Measure_Mode", "visibility": "Stack_Flow_Meter_Validation_Bit", "value": "SPAN_DRIFT_CYCLE_CMD", "upColor": "SPAN_DRIFT_CYCLE"}, "label": "START SPAN DRIFT CHECK", "size": 32, "colors": ["#ff0000", "#00aa00"], "maintained": false, "rounded": false}, {"x": 680.0, "y": 80.0, "w": 441.0, "h": 102.0, "action": "ResetBitAction", "target": "", "links": {"value": "Stack_Flow_Meter_Validation_Bit", "upColor": "Stack_Flow_Meter_Validation_Bit", "tagSrc": "Stack_Flow_Measure_Mode"}, "label": "VALIDATION MODE", "size": 32, "colors": ["#ff0000", "#00aa00"], "maintained": true, "rounded": false}]}}, "channels": ["Analyser/N2O_VALUE", "Analyser/NO_VALUE", "Analyser/NO2_VALUE", "flow"]};
+const $=id=>document.getElementById(id),screenEl=$('screen');
+let page,feed={},stamp=0;
+const notice=t=>$('notice').textContent=t;
+const paths={
+ overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ values:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z',
+ validation:'M9 3H5v18h14V3h-4M9 2h6v4H9z M8 13l3 3 5-6',
+ wind:'M3 8h12a3 3 0 1 0-3-3 M2 12h17a2.5 2.5 0 1 1-2.5 2.5 M4 16h7a3 3 0 1 1-3 3',
+ connect:'M8 2v5m8-5v5M5 7h14v3a7 7 0 0 1-14 0zM12 17v5',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+ tool:'M14 5a6 6 0 0 0-2 6L3 19l2 2 9-8a6 6 0 0 0 7-8l-4 4-3-3 3-4q-2 0-3 3z',
+ network:'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4M6 16v-4h12v4',
+ plc:'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ server:'M3 3h18v7H3z M3 14h18v7H3z M7 6.5h1M7 17.5h1',
+ meter:'M3 18a10 10 0 1 1 18 0H3zM12 15l5-6M6 13h1m5-7v1m5 6h1',
+ atom:'M9 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M15 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M7 10l4 5m2 0 4-5M9 7h6',
+ gas:'M4 18a4 4 0 1 1 2-7 5 5 0 1 1 10-2 4.5 4.5 0 1 1 3 9z M4 5h1m15-1h1',
+ flask:'M8 3h8M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'
+};
+function icon(key,size=19){
+ return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';
+}
+const sections=[
+ ['main menu','Overview','overview','Stack overview'],
+ ['values','Values','values','Reference values'],
+ ['validation','Validation','validation','Analyser validation'],
+ ['drift validation','Flow drift','wind','Flow meter drift']
+];
+for(const [id,label,key] of sections){
+ const btn=document.createElement('button');
+ btn.innerHTML=icon(key)+label;btn.dataset.page=id;
+ btn.onclick=()=>draw(id);
+ document.querySelector('nav').append(btn);
+}
+$('source').innerHTML=icon('connect')+'Connections';
+$('expand').innerHTML=icon('full');
+$('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Full screen unavailable in this browser')}};
+$('security').innerHTML=icon('lock',15)+'Auto-calibration disabled';
+function tick(){$('clock').innerHTML=icon('clock',15)+new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+tick();setInterval(tick,1000);
+const measurements=[
+ ['N₂O','Nitrous oxide','mg/m³','atom','#047b74','#def5f0'],
+ ['NO','Nitric oxide','ppm','flask','#326ac8','#e8f0ff'],
+ ['NO₂','Nitrogen dioxide','ppm','gas','#7650b9','#f0e9ff'],
+ ['Flow','Stack gas flow','kg/hr','wind','#b26806','#fff2d9']
+];
+const labels={
+ Maintaince_2:'Outlet maintenance',VALIDATION_MODE_BIT:'Validation mode',PRB1_MEAS_BIT:'Measure mode',
+ ZERO_CAL_HMI:'Zero · N₂',LOW_POINT_VALIDATION_HMI:'Low · N₂O 20–30%',MID_POINT_VALIDATION_HMI:'Mid · N₂O 50–60%',HIGH_POINT_VALIDATION_HMI:'High · N₂O 80–100%',
+ Stack_Flow_Meter_Validation_Bit:'Validation mode',Stack_Flow_Measure_Mode:'Measure mode',
+ ZERO_DRIFT_CYCLE_CMD:'Start zero drift check',MID_DRIFT_CYCLE_CMD:'Start mid-span drift check',SPAN_DRIFT_CYCLE_CMD:'Start span drift check',DRIFT_CHECK_CYCLE_CMD:'Start full drift cycle'
+};
+const symbol=(key,size=22)=>'<span class="symbol">'+icon(key,size)+'</span>';
+const heading=(key,title)=>'<div class="title">'+icon(key,21)+'<h2>'+title+'</h2></div>';
+const valuesRows=['NO cylinder','N₂O low · 20–30%','N₂O mid · 50–60%','N₂O span · 80–100%'];
+function draw(name){
+ page=name;
+ $('heading').textContent=sections.find(s=>s[0]===name)[3];
+ for(const btn of document.querySelectorAll('nav button')){
+  if(btn.dataset.page===name)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+ }
+ const items=pages[name].items;
+ const controls=items.filter(i=>i.links?.value).sort((a,b)=>Object.keys(labels).indexOf(a.links.value)-Object.keys(labels).indexOf(b.links.value));
+ const fields=items.filter(i=>i.tag);
+ if(name==='main menu'){
+  screenEl.innerHTML='<div class="tiles">'+measurements.map(([short,long,unit,key,tone,pale],idx)=>
+   '<article class="tile" style="--tone:'+tone+';--pale:'+pale+'"><div class="tileTop"><div><h2>'+short+'</h2><small>'+long+'</small></div>'+symbol(key,25)+'</div><div class="mainValue"><input readonly tabindex="-1" aria-label="'+channels[idx]+'"><span>'+unit+'</span></div></article>').join('')+
+   '</div><div class="split"><section class="panel"><div class="sectionTitle">'+heading('network','Device status')+'<small>Modbus TCP</small></div>'+
+   Object.keys(config).map(k=>'<div class="device" data-id="'+k+'">'+symbol(k==='flow'?'meter':k==='analyser'?'gas':k,18)+'<h3>'+config[k].name+'</h3><span class="ip"></span><span class="status"></span></div>').join('')+
+   '</section><section class="panel maintenance"><div class="sectionTitle">'+heading('tool','Maintenance')+'</div><div class="line"><div><h3>Stack outlet</h3><small>Maintenance mode</small></div><span class="status"></span></div><button data-command></button></section></div>';
+ }else if(name==='values'){
+  fields.sort((a,b)=>Math.abs(a.y-b.y)<20?a.x-b.x:a.y-b.y);
+  screenEl.innerHTML='<section class="panel"><div class="sectionTitle">'+heading('values','Cylinder and span settings')+'</div><div class="settings">'+
+   ['Reference','Minimum','Maximum','Expected','Unit'].map(t=>'<span class="caption">'+t+'</span>').join('')+
+   valuesRows.map((label,row)=>'<div><span class="rowLabel">'+label+'</span>'+['Minimum','Maximum','Expected'].map((t,col)=>'<label data-caption="'+t+'"><input readonly aria-haspopup="dialog" aria-label="'+fields[row*3+col].tag+'"></label>').join('')+'<small>'+(row?'mg/m³':'ppm')+'</small></div>').join('')+
+   '</div><p class="hint">Select a reading to edit it when writes are enabled. Each change requires confirmation.</p></section>';
+ }else{
+  const drift=name==='drift validation';
+  screenEl.innerHTML='<section class="panel">'+heading(drift?'wind':'validation',drift?'FT-5101 · Drift checks':'WNA-4 · Validation controls')+
+   '<div class="controlGrid">'+controls.map((i,j)=>'<button class="control" data-command aria-label="'+labels[i.links.value]+'">'+symbol(j===0?'validation':j===1?'meter':drift?'wind':'flask')+'<span class="detail">'+labels[i.links.value]+'<small>'+(i.links.upColor?'Device feedback':'No feedback mapped')+'</small></span><span class="status"></span></button>').join('')+
+   '</div><p class="hint">'+(drift?'To start a check, enable validation mode, turn measurement off and set the flow pulse in Connections. All four feedback signals must be idle.':'Set the PLC pulse duration and enable writes in Connections. Validation mode has no separate feedback signal.')+'</p></section>';
+ }
+ for(const el of screenEl.querySelectorAll('input')){
+  el.item=fields.find(i=>i.tag===el.getAttribute('aria-label'));
+  el.title=el.item.tag;
+  if(name==='values'){
+   el.onclick=()=>editControl(el.item);
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();editControl(el.item)}};
+  }
+ }
+ screenEl.querySelectorAll('[data-command]').forEach((el,j)=>{
+  const i=controls[j];el.item={...i,label:labels[i.links.value]};
+  el.title=[i.links.value,i.links.upColor].filter(Boolean).join(' / ');
+  el.onclick=()=>editControl(el.item);
+ });
+ paint();
+}
+function badge(el,text,style=''){
+ el.textContent=text;el.className='status '+style;
+}
+function paint(){
+ for(const line of screenEl.querySelectorAll('.device')){
+  const key=line.dataset.id,d=config[key],status=states[key]||'Stopped';
+  line.querySelector('.ip').textContent=d.ip+':'+d.port;
+  const ok=/^\d+ read$/.test(status);
+  badge(line.querySelector('.status'),status,ok?'good':/^(Disabled|Stopped)$/.test(status)?'':'bad');
+ }
+ for(const el of screenEl.querySelectorAll('input')){
+  const i=el.item,num=feed[i.tag];
+  el.value=Number.isFinite(num)?num.toFixed(i.digits):'—';
+  el.tabIndex=writable[i.tag]?0:-1;
+  if(page==='main menu'){
+   el.style.width=Math.max(1.1,el.value.length*.64)+'em';
+   el.style.fontSize=el.value.length>3?'min(40px,'+(116/el.value.length)+'cqi)':'';
+  }
+ }
+ for(const btn of screenEl.querySelectorAll('[data-command]')){
+  const l=btn.item.links,on=feed[l.upColor],maintenance=page==='main menu';
+  btn.disabled=!writable[l.value]||!!feed[l.disabled];
+  const target=maintenance?screenEl.querySelector('.maintenance .status'):btn.querySelector('.status');
+  badge(target,!l.upColor?'Command':on==null?'Unavailable':on?'Active':maintenance?'Off':'Idle',on?'good':'');
+  if(on!=null)btn.setAttribute('aria-pressed',String(on));else btn.removeAttribute('aria-pressed');
+  if(maintenance)btn.innerHTML=icon(btn.disabled?'lock':'tool',17)+(on==null?'Outlet maintenance':on?'Exit maintenance':'Enter maintenance');
+ }
+}
+let writable={},revision=0,pending=null,sending=false;
+function editControl(i){
+ const tag=i.tag||i.links.value;
+ const rule=writable[tag];
+ if(!rule||sending)return;
+ const device=config[rule.device], numeric=rule.kind==='number',pulse=rule.kind==='pulse';
+ const expected={[tag]:feed[tag]};
+ if(rule.kind==='mode'){
+  for(const key of ['Stack_Flow_Meter_Validation_Bit','Stack_Flow_Measure_Mode'])expected[key]=feed[key];
+ }
+ pending={tag,expected,generation,revision,value:pulse?true:!feed[tag],kind:rule.kind,feedback:i.links?.upColor};
+ $('changeTitle').textContent=numeric?'Edit '+tag:i.label;
+ $('destination').textContent=device.name+' • '+device.ip+':'+device.port+' • Unit '+device.unit+' • '+(numeric?'Register ':'Coil ')+rule.address;
+ $('numberLine').hidden=!numeric;
+ $('entry').disabled=!numeric;
+ $('entry').value=numeric?feed[tag].toFixed(i.digits):'';
+ $('changeInfo').textContent=numeric?'Current value '+$('entry').value+' • '+device.plain:
+   pulse?tag+' • '+device.pulseMs+' ms pulse. '+(pending.feedback?'Feedback: '+pending.feedback:'No separate feedback is mapped.'):
+   tag+' • '+(feed[tag]?'ON → OFF':'OFF → ON')+(rule.kind==='mode'?'. The other flow mode will be cleared.':'');
+ $('sendResult').textContent='';
+ $('send').hidden=false;
+ $('cancel').textContent='Cancel';
+ $('change').showModal();
+ if(numeric)$('entry').select();else $('cancel').focus();
+}
+$('change').oncancel=e=>{if(sending)e.preventDefault()};
+$('cancel').onclick=()=>$('change').close();
+$('changeForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!pending||sending||$('send').hidden)return;
+ const op=pending;
+ if(op.kind==='number')op.value=$('entry').valueAsNumber;
+ sending=true;
+ $('send').disabled=$('cancel').disabled=true;
+ $('entry').disabled=true;
+ $('sendResult').textContent='Waiting for device response…';
+ try{
+  const response=await fetch('/write',{headers,method:'POST',body:JSON.stringify(op),signal:AbortSignal.timeout(20000)});
+  const data=await response.json();
+  if(!data.ok)throw Error(data.error||'No acknowledgement');
+  $('sendResult').textContent=op.kind==='pulse'?'Pulse acknowledged and released. '+(op.feedback?'Check the feedback indicator for process status.':'Mode is unconfirmed.'):'Write verified by device readback.';
+ }catch(err){
+  $('sendResult').textContent=err.name==='Error'?err.message:'Result unknown. Check device state before retrying.';
+ }finally{
+  $('send').hidden=true;
+  $('cancel').textContent='Close';
+  $('send').disabled=$('cancel').disabled=false;
+  sending=false;pending=null;
+  request();
+ }
+};
+
+const online=location.protocol==='http:'&&location.hostname==='127.0.0.1';
+const headers={'X-K8':'__GATEWAY_TOKEN__','Content-Type':'application/json'};
+let config={"analyser": {"name": "Gas analyser", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false}, "plc": {"name": "WNA-4 PLC", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false, "pulseMs": null}, "flow": {"name": "Flow meter", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false, "pulseMs": null}, "server": {"name": "Modbus server", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false}},generation=-1,states={},serial=0;
+const orderOptions=['','ABCD','BADC','CDAB','DCBA'].map(o=>'<option value="'+o+'">'+(o||'Select')+'</option>').join('');
+function connections(){
+ $('message').textContent='';
+ $('armed').checked=false;
+ $('endpoints').replaceChildren();
+ for(const [k,d] of Object.entries(config)){
+
+  const row=$('endpoints').insertRow();
+  row.innerHTML='<td><input type="checkbox" id="'+k+'enabled"></td><td>'+d.name+'<br><small>Modbus TCP</small></td>'+
+   '<td><input required size="15" id="'+k+'ip"></td><td><input type="number" required min="1" max="65535" id="'+k+'port"></td>'+
+   '<td><input required type="number" min="0" max="255" id="'+k+'unit"></td><td><select id="'+k+'plain">'+orderOptions+'</select></td>'+
+   '<td id="'+k+'status"></td>';
+  if(k==='plc')$('plcplain').parentElement.textContent='Coils only';
+  for(const [field,value] of Object.entries(d)){
+   const input=$(k+field);
+   if(!input)continue;
+   input.setAttribute('aria-label',d.name+' '+field);
+   if(field==='enabled')input.checked=value;else input.value=value??'';
+  }
+  $(k+'status').textContent=states[k]||'Stopped';
+ }
+ $('connections').showModal();
+}
+function formConfig(){
+ const result=structuredClone(config);
+ for(const [k,d] of Object.entries(result)){
+  for(const field of Object.keys(d)){
+   const input=$(k+field);
+   if(!input)continue;
+   d[field]=field==='enabled'?input.checked:input.type==='number'?(input.value===''?null:input.valueAsNumber):input.value.trim();
+  }
+ }
+ return result;
+}
+function clearFeed(){
+ feed={};writable={};stamp=0;paint();
+}
+async function request(settings){
+ const id=++serial;
+ try{
+  const response=await fetch(settings?'/config':'/state',{headers,signal:AbortSignal.timeout(3000),
+     ...(settings?{method:'POST',body:JSON.stringify(settings)}:{})});
+  if(response.status===403&&!settings&&!sending&&!document.querySelector('dialog[open]')){
+   if(!sessionStorage.getItem('k8Reload')){
+    sessionStorage.setItem('k8Reload','1');
+    location.reload();
+    return;
+   }
+  }
+  if(!response.ok)throw Error('Gateway unavailable');
+  sessionStorage.removeItem('k8Reload');
+  const data=await response.json();
+  if(id!==serial)return;
+  if(data.error){$('message').textContent=data.error;return}
+  writable=data.writable||{};revision=data.revision;generation=data.generation;config=data.config;states=data.states;feed=data.tags;
+  for(const k in states)if($(k+'status'))$(k+'status').textContent=states[k];
+  stamp=Object.keys(feed).length?Date.now():0;
+  $('mode').dataset.state=data.armed?'armed':data.active?'live':'';
+  $('mode').textContent=data.armed?'Writes enabled':data.active?'Read only · Polling':'Read only · Stopped';
+  notice(data.active?Object.keys(feed).length+' / '+data.total+' tags available':'Open Connections to configure devices');
+  if(settings)$('armed').checked=false;
+  if(settings)$('message').textContent=data.active?'Polling started. Check device status above.':'Polling stopped. Settings saved.';
+  paint();
+
+ }catch{
+  if(id!==serial)return;
+  states=Object.fromEntries(Object.keys(config).map(k=>[k,'Disconnected']));
+  $('mode').dataset.state='';
+  clearFeed();$('mode').textContent='DISCONNECTED';notice('Start the local gateway and reload');
+  for(const k in config)if($(k+'status'))$(k+'status').textContent='Disconnected';
+ }
+}
+$('devices').onsubmit=e=>{
+ e.preventDefault();
+ const data=formConfig();
+ if(!Object.values(data).some(d=>d.enabled)){$('message').textContent='Select at least one device.';return}
+ request({config:data,active:true,armed:$('armed').checked});
+};
+$('save').onclick=()=>{
+ if(!$('devices').reportValidity())return;
+ const data=formConfig();
+ if(online)return request({config:data,active:false});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='wna4-connections.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('stop').onclick=()=>request({config,active:false});
+draw('main menu');
+if(online){
+ request().then(()=>{if(location.hash==='#connections')connections()});setInterval(()=>request(),1500);
+
+}else{
+ $('intro').textContent='Open Start Live.cmd in the project folder to save settings and connect. This file preview can export settings only.';
+ $('start').hidden=$('stop').hidden=true;$('save').textContent='Export settings';
+ notice('Run Start Live.cmd to connect');
+}
+</script></html>
+
+

@@ -1,0 +1,601 @@
+{
+  "pages": {
+    "main menu": {
+      "items": [
+        {
+          "x": 882.29,
+          "y": 265.29,
+          "w": 160.75,
+          "h": 86.0,
+          "tag": "Analyser/N2O_VALUE",
+          "digits": 2,
+          "edit": false,
+          "size": 24,
+          "low": -3.40282e+38,
+          "high": 3.40282e+38,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 408.0,
+          "y": 867.21,
+          "w": 353.0,
+          "h": 101.0,
+          "action": "LoadPageAction",
+          "target": "validation",
+          "links": {},
+          "label": "VALIDATION",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": true
+        },
+        {
+          "x": 26.0,
+          "y": 867.21,
+          "w": 353.0,
+          "h": 101.0,
+          "action": "LoadPageAction",
+          "target": "values",
+          "links": {},
+          "label": "VALUES",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": true
+        },
+        {
+          "x": 879.57,
+          "y": 380.29,
+          "w": 160.75,
+          "h": 86.0,
+          "tag": "Analyser/NO_VALUE",
+          "digits": 2,
+          "edit": false,
+          "size": 24,
+          "low": -3.40282e+38,
+          "high": 3.40282e+38,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 879.57,
+          "y": 590.43,
+          "w": 160.75,
+          "h": 86.0,
+          "tag": "flow",
+          "digits": 2,
+          "edit": false,
+          "size": 24,
+          "low": -3.40282e+38,
+          "high": 3.40282e+38,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 800.67,
+          "y": 719.5,
+          "w": 352.5,
+          "h": 101.0,
+          "links": {
+            "value": "Maintaince_2",
+            "upColor": "Maintaince_2"
+          },
+          "label": "Maintaince Outlet",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#ff0000"
+          ],
+          "maintained": true,
+          "rounded": true
+        },
+        {
+          "x": 785.0,
+          "y": 867.21,
+          "w": 353.0,
+          "h": 101.0,
+          "action": "LoadPageAction",
+          "target": "drift validation",
+          "links": {},
+          "label": "VALIDATION FT",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": true
+        },
+        {
+          "x": 881.0,
+          "y": 478.29,
+          "w": 160.75,
+          "h": 86.0,
+          "tag": "Analyser/NO2_VALUE",
+          "digits": 2,
+          "edit": false,
+          "size": 24,
+          "low": -3.40282e+38,
+          "high": 3.40282e+38,
+          "color": "rgb(175,238,238)"
+        }
+      ]
+    },
+    "values": {
+      "items": [
+        {
+          "x": 35.21,
+          "y": 875.0,
+          "w": 240.0,
+          "h": 101.0,
+          "action": "LoadPageAction",
+          "target": "validation",
+          "links": {},
+          "label": "VALIDATION",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": true
+        },
+        {
+          "x": 353.96,
+          "y": 875.0,
+          "w": 219.0,
+          "h": 101.0,
+          "action": "LoadPageAction",
+          "target": "main menu",
+          "links": {},
+          "label": "HOME",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": true
+        },
+        {
+          "x": 485.69,
+          "y": 313.71,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "NO_MIN_VALUE_A-1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 777.81,
+          "y": 317.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "NO_MAX_VALUE_A-1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 1069.93,
+          "y": 317.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "EXPECTED NO VALUE_A-1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 1069.93,
+          "y": 463.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "N2O_LOW_SPAN_EXPECTED_VALUE_A-1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 777.81,
+          "y": 463.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "N20_LOW_SPAN_MAX_VALUE_A1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 485.69,
+          "y": 463.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "N20_LOW_SPAN_MIN_VALUE_A1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 1069.93,
+          "y": 609.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "N2O_MID_SPAN_EXPECTED_VALUE_A-1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 777.81,
+          "y": 609.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "N20_MID_SPAN_MAX_VALUE_A1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 485.69,
+          "y": 609.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "N20_MID_SPAN_MIN_VALUE_A1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 485.69,
+          "y": 748.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "N2O_MIN_VALUE_A-1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 777.81,
+          "y": 748.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "N20_MAX_VALUE_A-1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        },
+        {
+          "x": 1069.93,
+          "y": 748.86,
+          "w": 216.0,
+          "h": 65.0,
+          "tag": "EXPECTED_N20_VALUE_A-1",
+          "digits": 2,
+          "edit": true,
+          "size": 32,
+          "low": -2147480000.0,
+          "high": 2147480000.0,
+          "color": "rgb(175,238,238)"
+        }
+      ]
+    },
+    "validation": {
+      "items": [
+        {
+          "x": 10.68,
+          "y": 869.0,
+          "w": 240.52,
+          "h": 110.0,
+          "action": "LoadPageAction",
+          "target": "main menu",
+          "links": {},
+          "label": "HOME",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#008842"
+          ],
+          "maintained": false,
+          "rounded": true
+        },
+        {
+          "x": 754.86,
+          "y": 408.43,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "value": "LOW_POINT_VALIDATION_HMI",
+            "upColor": "N2O_LOW_VAL_ON"
+          },
+          "label": "N2O LOW  20-30%",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#008842"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 754.86,
+          "y": 108.43,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "value": "VALIDATION_MODE_BIT",
+            "upColor": null
+          },
+          "label": "VALIDATION MODE",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#008842"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 754.86,
+          "y": 258.43,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "value": "ZERO_CAL_HMI",
+            "upColor": "ZERO_CAL_ON"
+          },
+          "label": "N2 ZERO %",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#008842"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 754.86,
+          "y": 558.43,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "value": "MID_POINT_VALIDATION_HMI",
+            "upColor": "N2O_MID_VAL_ON"
+          },
+          "label": "N2O MID 50-60%",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#008842"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 754.86,
+          "y": 708.43,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "value": "HIGH_POINT_VALIDATION_HMI",
+            "upColor": "N2O_HIGH_VAL_ON"
+          },
+          "label": "N2O SPAN 80-100%",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#008842"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 613.86,
+          "y": 861.43,
+          "w": 670.0,
+          "h": 121.5,
+          "links": {
+            "value": "PRB1_MEAS_BIT",
+            "upColor": "PRB1_MEAS"
+          },
+          "label": "MEASURE MODE WNA-4 STACK ANALYZER",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#008842"
+          ],
+          "maintained": false,
+          "rounded": false
+        }
+      ]
+    },
+    "drift validation": {
+      "items": [
+        {
+          "x": 673.5,
+          "y": 738.0,
+          "w": 441.0,
+          "h": 102.0,
+          "action": "ResetBitAction",
+          "target": "",
+          "links": {
+            "value": "Stack_Flow_Measure_Mode",
+            "upColor": "Stack_Flow_Measure_Mode",
+            "tagSrc": "Stack_Flow_Meter_Validation_Bit"
+          },
+          "label": "MESURE MODE FT-5101 STACK FLOW",
+          "size": 32,
+          "colors": [
+            "#ff0000",
+            "#00aa00"
+          ],
+          "maintained": true,
+          "rounded": false
+        },
+        {
+          "x": 10.68,
+          "y": 869.0,
+          "w": 240.52,
+          "h": 110.0,
+          "action": "LoadPageAction",
+          "target": "main menu",
+          "links": {},
+          "label": "HOME",
+          "size": 32,
+          "colors": [
+            "#004688",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": true
+        },
+        {
+          "x": 680.0,
+          "y": 207.6,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "disabled": "Stack_Flow_Measure_Mode",
+            "visibility": "Stack_Flow_Meter_Validation_Bit",
+            "value": "ZERO_DRIFT_CYCLE_CMD",
+            "upColor": "ZERO_DRIFT_CYCLE"
+          },
+          "label": "START ZERO DRIFT CHECK",
+          "size": 32,
+          "colors": [
+            "#ff0000",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 680.0,
+          "y": 343.2,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "disabled": "Stack_Flow_Measure_Mode",
+            "visibility": "Stack_Flow_Meter_Validation_Bit",
+            "value": "MID_DRIFT_CYCLE_CMD",
+            "upColor": "MID_DRIFT_CYCLE"
+          },
+          "label": "START MID-SPAN DRIFT CHECK",
+          "size": 32,
+          "colors": [
+            "#ff0000",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 680.0,
+          "y": 606.4,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "disabled": "Stack_Flow_Measure_Mode",
+            "visibility": "Stack_Flow_Meter_Validation_Bit",
+            "value": "DRIFT_CHECK_CYCLE_CMD",
+            "upColor": "DRIFT_CYCLE_CHECK"
+          },
+          "label": "START DRIFT CHECK CYCLE",
+          "size": 32,
+          "colors": [
+            "#ff0000",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 680.0,
+          "y": 474.8,
+          "w": 441.0,
+          "h": 102.0,
+          "links": {
+            "disabled": "Stack_Flow_Measure_Mode",
+            "visibility": "Stack_Flow_Meter_Validation_Bit",
+            "value": "SPAN_DRIFT_CYCLE_CMD",
+            "upColor": "SPAN_DRIFT_CYCLE"
+          },
+          "label": "START SPAN DRIFT CHECK",
+          "size": 32,
+          "colors": [
+            "#ff0000",
+            "#00aa00"
+          ],
+          "maintained": false,
+          "rounded": false
+        },
+        {
+          "x": 680.0,
+          "y": 80.0,
+          "w": 441.0,
+          "h": 102.0,
+          "action": "ResetBitAction",
+          "target": "",
+          "links": {
+            "value": "Stack_Flow_Meter_Validation_Bit",
+            "upColor": "Stack_Flow_Meter_Validation_Bit",
+            "tagSrc": "Stack_Flow_Measure_Mode"
+          },
+          "label": "VALIDATION MODE",
+          "size": 32,
+          "colors": [
+            "#ff0000",
+            "#00aa00"
+          ],
+          "maintained": true,
+          "rounded": false
+        }
+      ]
+    }
+  },
+  "channels": [
+    "Analyser/N2O_VALUE",
+    "Analyser/NO_VALUE",
+    "Analyser/NO2_VALUE",
+    "flow"
+  ]
+}

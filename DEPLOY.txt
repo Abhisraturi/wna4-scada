@@ -1,0 +1,31 @@
+WNA-4 stack analyser | Windows x64 | v1.0.0
+
+1. Extract the entire ZIP into a local folder on the customer's workstation.
+   No JMobile, Python, GitHub login or Internet connection is required to run it.
+   The executable is unsigned. Use the site's normal software approval process.
+2. Double-click WNA4.exe. Keep its console open and use the local browser at
+   http://127.0.0.1:8765/ on the same workstation.
+3. Open Connections and review the IP, port and unit ID for each device.
+   A bundled site-defaults.json, when present, pre-fills only the gas analyser IP
+   on first use. Saved settings take priority on subsequent starts.
+   For a generic package, replace loopback placeholders with site addresses.
+4. Select only the devices being used. Confirm float order against the instrument
+   settings. The gas analyser is read-only over Modbus TCP, FC04, base 1.
+   N2O starts at 1, NO at 3, NO2 at 5. Each uses two registers (float32).
+   Validation uses a separate PLC. Flow and the settings server are separate too.
+5. Start with writes unchecked. Select Save & connect. Check all readings against
+   commissioned equipment. A dash means the reading is unavailable.
+6. Only authorized operators should enable writes on a trusted workstation.
+   There is no operator login. Write permissions apply to all local gateway tabs.
+   Verify command mappings, pulse timing, interlocks and release behavior on site
+   before use. Do not enable commands on an unverified system.
+   Auto-calibration is disabled. No historical recording is included.
+7. Stop polling before closing the console. Closing a browser tab alone does
+   not stop the gateway. Settings persist per Windows user in
+   %LOCALAPPDATA%\WNA4-SCADA\wna4-connections.json.
+   For updates, stop the gateway, extract the new build to a fresh folder and
+   review existing settings before reconnecting.
+
+Run WNA4.exe --self-test from a console for an offline startup check.
+The package has been tested with local fixtures only. No site acceptance test
+or physical equipment commissioning has been performed.
