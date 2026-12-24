@@ -13,6 +13,13 @@ button:enabled:hover{background:#e9f6f6;border-color:#80bfbd}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f9ad7;outline-offset:2px}
 svg{flex:none;vertical-align:middle}
 .wrap{width:min(92%,1410px);margin:auto}
+.siteBand{background:linear-gradient(105deg,#102c44,#124553 55%,#102c44);color:white;border-bottom:3px solid #23b9a5}
+.siteBand .wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:12px 0;font-size:clamp(15px,1.35vw,21px);font-weight:700;line-height:1.35}
+.siteBand small{display:block;color:#a5e7df;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;font-weight:600}
+.siteBand .wrap>div:nth-child(2){text-align:center}
+.siteBand .wrap>div:last-child{text-align:right}
+@media(max-width:960px){.siteBand .wrap{grid-template-columns:1fr 1fr}.siteBand .wrap>div:nth-child(2){display:none}.siteBand small{letter-spacing:.45px;font-size:10px}}
+@media(max-width:520px){.siteBand .wrap{font-size:13px;gap:8px;padding:8px 0}.siteBand small{font-size:9px}}
 header{background:white;border-bottom:1px solid var(--edge)}
 .bar,.brand,nav,.tools,.meta,.eyebrow,.foot,.line,.sectionTitle,.status,.device,.title,.control,.mainValue,.tileTop,.rowLabel{display:flex;align-items:center}
 .bar{gap:clamp(20px,5vw,88px);min-height:80px}
@@ -196,6 +203,7 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:
 @media(min-width:1051px) and (max-height:850px){.maintaining .copy{padding:12px 26px}.maintaining h1{font-size:27px;margin:4px 0 8px}.maintaining .device{min-height:44px}.maintaining .mainValue{margin-top:5px}.maintaining .panel,.maintaining .tile{padding:13px 18px}.maintaining .control{min-height:68px;padding:10px 14px}}
 </style></head>
 <body>
+<!--SITE-->
 <header><div class="bar wrap">
 <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#057976"/><path d="M7 21h6l4-11 6 20 4-12 2 3h4" fill="none" stroke="white" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/></svg><div>WNA-4<small>Stack analyser</small></div></div>
 <nav aria-label="Main"></nav>

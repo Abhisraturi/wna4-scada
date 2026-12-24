@@ -4,6 +4,7 @@ import os, ipaddress, json, math, socket, struct
 import secrets, threading, time, webbrowser, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parent
+from html import escape
 
 def receive(stream,size):
     data=bytearray()
@@ -117,8 +118,15 @@ class Gateway:
         self.revision=0
         profile=Path(sys.executable).parent/'site-defaults.json' if getattr(sys,'frozen',False) else ROOT/'site-defaults.json'
         saved=json.loads(CFG.read_text(encoding='utf-8-sig')) if CFG.exists() else {}
+        self.site_header=b''
         if profile.exists():
             site=json.loads(profile.read_text(encoding='utf-8-sig'))
+            if site.get('end_user') and site.get('commissioned_by'):
+                self.site_header=('<div class="siteBand"><div class="wrap">'
+                    f'<div><small>End user</small>{escape(site["end_user"])}</div>'
+                    '<div>WNA-4 · Stack analyser &amp; flow<small>N₂O · NO · NO₂ · Stack flow</small></div>'
+                    f'<div><small>Developed and commissioned by</small>{escape(site["commissioned_by"])}</div>'
+                    '</div></div>').encode()
             for key,device in defaults().items():
                 if key not in saved and key+'_ip' in site:
                     device.update(ip=site[key+'_ip'],enabled=True)
@@ -283,7 +291,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/health':
             return self.reply({'app':'wna4'})
         if self.path.split('?')[0] in ('/','/Analyser.html','/index.html'):
-            return self.reply((ROOT/'Analyser.html').read_bytes().replace(b'__GATEWAY_TOKEN__',self.server.token.encode()))
+            page=(ROOT/'Analyser.html').read_bytes().replace(b'__GATEWAY_TOKEN__',self.server.token.encode())
+            return self.reply(page.replace(b'<!--SITE-->',self.server.gateway.site_header))
         if self.path=='/state' and self.headers.get('X-K8')==self.server.token:
             return self.reply(self.server.gateway.snapshot())
         self.send_error(404)
