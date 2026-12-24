@@ -1,4 +1,4 @@
-WNA-4 stack analyser | Windows x64 | v1.1.0
+WNA-4 stack analyser | Windows x64 | v1.2.0
 
 1. Extract the entire ZIP into a local folder on the customer's workstation.
    No JMobile, Python, GitHub login or Internet connection is required to run it.
@@ -13,9 +13,12 @@ WNA-4 stack analyser | Windows x64 | v1.1.0
    settings. The gas analyser is read-only over Modbus TCP, FC04, base 1.
    N2O starts at 1, NO at 3, NO2 at 5. Each uses two registers (float32).
    Validation uses a separate PLC. Flow and the settings server are separate too.
-5. Start with writes unchecked. Select Save & connect. Check all readings against
-   commissioned equipment. A dash means the reading is unavailable.
-6. Only authorized operators should enable writes on a trusted workstation.
+5. Select Save & connect. Direct writes are enabled automatically for eligible
+   controls at startup and on reconnect. Neither event sends a command.
+   A dash means the reading is unavailable. Check all readings before use.
+6. Restrict the workstation to authorized operators. Set approved pulse times.
+   Validation holds PLC coil 43 ON. Measure pulses 35 then clears 43.
+   Verify Measure feedback on 36. Flow uses separate server coils 1 and 2.
    There is no operator login. Write permissions apply to all local gateway tabs.
    Verify command mappings, pulse timing, interlocks and release behavior on site
    before use. Do not enable commands on an unverified system.

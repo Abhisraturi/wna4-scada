@@ -17,7 +17,7 @@ def receive(stream,size):
 
 
 import commands
-from bindings import VALUES, WRITABLE, MODES, PULSES, PLC_BITS, FLOW_PULSES, FLOW_INPUTS, destination
+from bindings import VALIDATE, MEASURE, POINTS, VALUES, WRITABLE, MODES, PLC_COMMANDS, PLC_BITS, FLOW_PULSES, FLOW_INPUTS, destination
 
 TAGS=json.loads((ROOT/'tag-map.json').read_text())
 if getattr(sys,'frozen',False):
@@ -114,7 +114,7 @@ class Gateway:
     def __init__(self,offline=False):
         self.lock=threading.Lock()
         self.write_lock=threading.Lock()
-        self.armed=False
+
         self.revision=0
         profile=Path(sys.executable).parent/'site-defaults.json' if getattr(sys,'frozen',False) else ROOT/'site-defaults.json'
         saved=json.loads(CFG.read_text(encoding='utf-8-sig')) if CFG.exists() else {}
@@ -122,10 +122,13 @@ class Gateway:
         if profile.exists():
             site=json.loads(profile.read_text(encoding='utf-8-sig'))
             if site.get('end_user') and site.get('commissioned_by'):
+                def logo(key,mime):
+                    data=site.get(key)
+                    return f'<img alt="" src="data:image/{mime};base64,{escape(data)}">' if data else ''
                 self.site_header=('<div class="siteBand"><div class="wrap">'
-                    f'<div><small>End user</small>{escape(site["end_user"])}</div>'
+                    f'<div class="party">{logo("end_logo","png")}<div><small>End user</small>{escape(site["end_user"])}</div></div>'
                     '<div>WNA-4 · Stack analyser &amp; flow<small>N₂O · NO · NO₂ · Stack flow</small></div>'
-                    f'<div><small>Developed and commissioned by</small>{escape(site["commissioned_by"])}</div>'
+                    f'<div class="party"><div><small>Developed and commissioned by</small>{escape(site["commissioned_by"])}</div>{logo("vendor_logo","svg+xml")}</div>'
                     '</div></div>').encode()
             for key,device in defaults().items():
                 if key not in saved and key+'_ip' in site:
@@ -133,27 +136,28 @@ class Gateway:
                     saved[key]=device
         self.config=validate(saved)
         self.active=not offline
+        self.armed=self.active and self.distinct(self.config)
         self.refresh={key:threading.Event() for key in DEVICES}
         self.generation=0
         self.results={}
         self.last_maintenance=None
 
-    def change(self,data,armed=False):
+    @staticmethod
+    def distinct(config):
+        endpoints=[(d['ip'],d['port'],d['unit']) for d in config.values() if d['enabled']]
+        return len(endpoints)==len(set(endpoints))
+
+    def change(self,data):
         config=validate(data)
         if not any(d['enabled'] for d in config.values()):
             raise ValueError('Select at least one device.')
-        if armed:
-            for key,d in config.items():
-                if key!='plc' and d['enabled'] and not d['plain']:
-                    raise ValueError(d['name']+' needs verified float order before enabling writes')
-            addresses=[(d['ip'],d['port'],d['unit']) for d in config.values() if d['enabled']]
-            if len(addresses)!=len(set(addresses)):
-                raise ValueError('Use distinct Modbus endpoints or unit IDs for writes.')
+        if not self.distinct(config):
+            raise ValueError('Use distinct Modbus endpoints or unit IDs for writes.')
         with self.write_lock,self.lock:
             tmp=CFG.with_suffix('.tmp')
             tmp.write_text(json.dumps(config,indent=2))
             tmp.replace(CFG)
-            self.armed=armed
+            self.armed=self.active
             if any(self.config['server'][k]!=config['server'][k] for k in ('ip','port','unit')):
                 self.last_maintenance=None
             self.config=config
@@ -173,7 +177,7 @@ class Gateway:
 
     def write(self,request):
         tag=request['tag']
-        if tag not in WRITABLE and tag not in PULSES and tag not in FLOW_PULSES:
+        if tag not in WRITABLE and tag not in PLC_COMMANDS and tag not in FLOW_PULSES:
             raise ValueError('Command not allowed')
         key=destination(tag)
         if not self.write_lock.acquire(blocking=False):
@@ -188,6 +192,10 @@ class Gateway:
                 keys=MODES if tag in MODES else (tag,)
                 if time.monotonic()-ts>6 or any(k not in values or request['expected'].get(k)!=values[k] for k in keys):
                     raise ValueError('Stale or changed reading. Review again.')
+                if tag in POINTS and values.get(VALIDATE) is not True:
+                    raise ValueError('Select validation first')
+                if tag in MODES and request['value'] is not True:
+                    raise ValueError('Select the other mode to switch')
                 if key!='server' and (not device['pulseMs'] or values[tag] or request['value'] is not True):
                     raise ValueError('Check command state and configured pulse time')
                 if key=='flow' and not self.flow_ready():
@@ -196,8 +204,15 @@ class Gateway:
             try:
                 if key=='flow':
                     commands.verify_flow_mode(self.config['server'],receive)
-                if key!='server':
+                if tag==VALIDATE:
+                    commands.set_validation(device,True,receive)
+                elif key!='server':
                     commands.pulse(device,tag,device['pulseMs'],receive)
+                    if tag==MEASURE:
+                        try:
+                            commands.set_validation(device,False,receive)
+                        except (OSError,ValueError) as exc:
+                            raise ValueError('Measure pulse sent. Check validation coil 43 immediately, reset unconfirmed.') from exc
                 else:
                     commands.apply(device,tag,values,request['value'],receive)
             finally:
@@ -257,18 +272,22 @@ class Gateway:
                         tags.update(values)
             writable={}
             if self.armed and self.revision%2==0:
-                for tag,reg in {**WRITABLE,**PULSES,**FLOW_PULSES}.items():
+                for tag,reg in {**WRITABLE,**PLC_COMMANDS,**FLOW_PULSES}.items():
                     key=destination(tag)
                     d=self.config[key]
                     if tag not in tags or not d['unit'] or time.monotonic()-self.results[key][0]>6:
                         continue
                     if key!='server' and (not d['pulseMs'] or tags[tag]):
                         continue
+                    if tag in POINTS and tags.get(VALIDATE) is not True:
+                        continue
+                    if tag in MODES and tags[tag] and not all(tags.get(m) for m in MODES):
+                        continue
                     if key=='flow' and not self.flow_ready():
                         continue
                     if tag in MODES and not all(m in tags for m in MODES):
                         continue
-                    writable[tag]=dict(device=key,address=reg,kind='pulse' if key!='server' else 'number' if tag in VALUES else 'mode' if tag in MODES else 'toggle')
+                    writable[tag]=dict(device=key,address=reg,kind='latch' if tag==VALIDATE else 'pulse' if key!='server' else 'number' if tag in VALUES else 'mode' if tag in MODES else 'toggle')
             return dict(lastMaintenance=self.last_maintenance,writable=writable,revision=self.revision,armed=self.armed,total=len(FEEDBACK),states=states,tags=tags,active=self.active,generation=self.generation,config=self.config)
 
 class Handler(BaseHTTPRequestHandler):
@@ -307,7 +326,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/write':
                 self.server.gateway.write(data)
                 return self.reply({'ok':True})
-            self.server.gateway.change(data['config'],data.get('armed') is True)
+            self.server.gateway.change(data['config'])
             self.reply(self.server.gateway.snapshot())
         except OSError:
             self.reply(dict(error='Communication failed. Check device state before retrying.'))

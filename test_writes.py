@@ -5,7 +5,7 @@ import time
 import struct
 from mock_device import Device
 import live
-from bindings import VALUES, WRITABLE, MODES, MAINTENANCE, PULSES
+from bindings import VALUES, WRITABLE, MODES, MAINTENANCE, PLC_COMMANDS
 
 with socketserver.TCPServer(('127.0.0.1',0),Device) as mock:
     threading.Thread(target=mock.serve_forever,daemon=True).start()
@@ -20,7 +20,7 @@ with socketserver.TCPServer(('127.0.0.1',0),Device) as mock:
         g.results[key]=(time.monotonic(),'ok',values)
         return values
     def op(tag,value):
-        key='plc' if tag in PULSES else 'server'
+        key='plc' if tag in PLC_COMMANDS else 'server'
         return dict(generation=g.generation,revision=g.revision,tag=tag,value=value,expected=refresh(key))
     def reject(action):
         count=len(Device.writes)
@@ -31,6 +31,7 @@ with socketserver.TCPServer(('127.0.0.1',0),Device) as mock:
         else:
             raise AssertionError('Invalid request accepted')
     g.active=True
+    g.armed=False
     reject(op(MAINTENANCE,True))
     g.armed=True
     for invalid in ['START_AUTO_CAL_A-1','START_AUTO_CAL_A-2','CAL_MODE_BIT','SPAN_CAL_HMI','ZERO_CAL_ON','PRB1_MEAS','Maintaince_1','flow']:
@@ -52,13 +53,29 @@ with socketserver.TCPServer(('127.0.0.1',0),Device) as mock:
         g.write(op(key,True))
         assert refresh('server')[key]
     assert not refresh('server')[MODES[0]]
-    for tag,coil in PULSES.items():
+    validate='VALIDATION_MODE_BIT'
+    measure='PRB1_MEAS_BIT'
+    points=set(PLC_COMMANDS)-{validate,measure}
+    for tag in points:
+        reject(op(tag,True))
+    g.write(op(validate,True))
+    assert refresh('plc')[validate]
+    reject(op(validate,False))
+    stale=op('ZERO_CAL_HMI',True)
+    Device.coils[42]=False
+    reject(stale)
+    g.write(op(validate,True))
+    for tag in points:
+        coil=PLC_COMMANDS[tag]
         g.write(op(tag,True))
         assert Device.writes[-2:]==[(5,coil-1,65280),(5,coil-1,0)]
-        assert not refresh('plc')[tag]
+        assert refresh('plc')[validate]
+    g.write(op(measure,True))
+    assert Device.writes[-3:]==[(5,34,65280),(5,34,0),(5,42,0)]
+    assert not refresh('plc')[validate]
+    for tag in points:
+        reject(op(tag,True))
     g.config['plc']['pulseMs']=None
-    reject(op('VALIDATION_MODE_BIT',True))
+    reject(op(validate,True))
     mock.shutdown()
-    print('All 12 settings with four byte orders, 3 mode coils, 6 pulses and rejection tests passed.')
-
-
+    print('Settings, flow modes, PLC latch, stale interlock, points and measure reset passed.')

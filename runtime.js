@@ -25,10 +25,18 @@ const sections=[
  ['validation','Validation','validation','Analyser validation'],
  ['drift validation','Flow drift','wind','Flow meter drift']
 ];
+function foldMenu(folded){
+ document.body.classList.toggle('folded',folded);
+ $('fold').setAttribute('aria-expanded',String(!folded));
+ $('fold').title=folded?'Expand navigation':'Collapse navigation';
+ $('fold').setAttribute('aria-label',$('fold').title);
+}
+foldMenu(innerWidth<=1050);
+$('fold').onclick=()=>foldMenu(!document.body.classList.contains('folded'));
 for(const [id,label,key] of sections){
  const btn=document.createElement('button');
- btn.innerHTML=icon(key)+label;btn.dataset.page=id;
- btn.onclick=()=>draw(id);
+ btn.innerHTML=icon(key)+'<span>'+label+'</span>';btn.title=label;btn.setAttribute('aria-label',label);btn.dataset.page=id;
+ btn.onclick=()=>{draw(id);if(innerWidth<=760)foldMenu(true)};
  document.querySelector('nav').append(btn);
 }
 $('source').innerHTML=icon('connect')+'Connections';
@@ -77,8 +85,8 @@ function draw(name){
  }else{
   const drift=name==='drift validation';
   screenEl.innerHTML='<section class="panel">'+heading(drift?'wind':'validation',drift?'FT-5101 · Drift checks':'WNA-4 · Validation controls')+
-   '<div class="controlGrid">'+controls.map((i,j)=>'<button class="control" data-command aria-label="'+labels[i.links.value]+'">'+symbol(j===0?'validation':j===1?'meter':drift?'wind':'flask')+'<span class="detail">'+labels[i.links.value]+'<small>'+(i.links.upColor?'Device feedback':'No feedback mapped')+'</small></span><span class="status"></span></button>').join('')+
-   '</div><p class="hint">'+(drift?'To start a check, enable validation mode, turn measurement off and set the flow pulse in Connections. All four feedback signals must be idle.':'Set the PLC pulse duration and enable writes in Connections. Validation mode has no separate feedback signal.')+'</p></section>';
+   '<div class="controlGrid">'+controls.map((i,j)=>'<button class="control" data-command aria-label="'+labels[i.links.value]+'">'+symbol(j===0?'validation':j===1?'meter':drift?'wind':'flask')+'<span class="detail">'+labels[i.links.value]+'<small>'+(i.links.value==='VALIDATION_MODE_BIT'?'Coil 43 readback':i.links.upColor?'Device feedback':'No feedback mapped')+'</small></span><span class="status"></span></button>').join('')+
+   '</div><p class="hint">'+(drift?'Validation enables drift checks. Measure clears validation. Set the flow pulse in Connections. All cycle signals must be idle.':'Validation holds coil 43 ON and unlocks Zero, Low, Mid and High. Measure clears it. Set the PLC pulse in Connections first.')+'</p></section>';
  }
  for(const el of screenEl.querySelectorAll('input')){
   el.item=fields.find(i=>i.tag===el.getAttribute('aria-label'));

@@ -66,8 +66,27 @@ def apply(device, tag, expected, value, receive):
             raise ValueError('Write unconfirmed. Check device state before retrying.') from exc
 
 
-from bindings import PULSES, FLOW_PULSES, DRIFT
+from bindings import PULSES, FLOW_PULSES, DRIFT, PLC_COMMANDS, VALIDATE, POINTS
 import time
+
+def validation_state(stream,unit,receive,seq):
+    pdu=struct.pack('>BHH',1,PLC_COMMANDS[VALIDATE]-1,1)
+    reply=transaction(stream,receive,seq,unit,pdu,3)
+    if reply[1]!=1:
+        raise ValueError('Invalid validation readback')
+    return bool(reply[2]&1)
+
+def set_validation(device,on,receive):
+    unit=device['unit']
+    if not unit:
+        raise ValueError('Invalid unit')
+    with socket.create_connection((device['ip'],device['port']),timeout=2) as stream:
+        if validation_state(stream,unit,receive,1)==on:
+            return
+        request=struct.pack('>BHH',5,PLC_COMMANDS[VALIDATE]-1,0xff00 if on else 0)
+        if (transaction(stream,receive,2,unit,request,5)!=request or
+                validation_state(stream,unit,receive,3)!=on):
+            raise ValueError('Validation coil 43 write unconfirmed')
 
 def pulse(device,tag,duration,receive):
     flow=tag in FLOW_PULSES
@@ -103,6 +122,8 @@ def pulse(device,tag,duration,receive):
                     raise ValueError('A flow command or cycle is already active')
         if state(stream,1):
             raise ValueError('Command is already active')
+        if tag in POINTS and not validation_state(stream,unit,receive,9):
+            raise ValueError('PLC validation is off')
         try:
             start=time.monotonic()
             send(stream,2,True)

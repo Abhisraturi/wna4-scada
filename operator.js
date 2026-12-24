@@ -13,7 +13,7 @@ function prepare(i){
  if(rule.kind==='mode'){
   for(const key of ['Stack_Flow_Meter_Validation_Bit','Stack_Flow_Measure_Mode'])expected[key]=feed[key];
  }
- return {tag,expected,generation,revision,value:rule.kind==='pulse'?true:!feed[tag],kind:rule.kind,feedback:i.links?.upColor,label:i.label||tag};
+ return {tag,expected,generation,revision,value:rule.kind==='toggle'?!feed[tag]:true,kind:rule.kind,feedback:i.links?.upColor,label:i.label||tag};
 }
 function bindField(el){
  el.inputMode='decimal';

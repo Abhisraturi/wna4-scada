@@ -38,8 +38,12 @@ VALIDATION = {
     'BtnStd15': ('HIGH_POINT_VALIDATION_HMI',49,'N2O_HIGH_VAL_ON',50),
     'BtnStd11': ('PRB1_MEAS_BIT',35,'PRB1_MEAS',36),
 }
-PULSES={cmd:coil for cmd,coil,_,_ in VALIDATION.values()}
-PLC_BITS={**PULSES,**{flag:addr for _,_,flag,addr in VALIDATION.values() if flag}}
+PLC_COMMANDS={cmd:coil for cmd,coil,_,_ in VALIDATION.values()}
+VALIDATE='VALIDATION_MODE_BIT'
+MEASURE='PRB1_MEAS_BIT'
+PULSES={t:c for t,c in PLC_COMMANDS.items() if t!=VALIDATE}
+POINTS=set(PULSES)-{MEASURE}
+PLC_BITS={**PLC_COMMANDS,**{flag:addr for _,_,flag,addr in VALIDATION.values() if flag}}
 
 
 # WNA-4 flow meter on prot6. Coil and discrete input numbers are one-based.
@@ -55,5 +59,5 @@ FLOW_INPUTS=tuple(item[1] for item in DRIFT.values())
 def destination(tag):
     if tag in FLOW_PULSES:
         return 'flow'
-    return 'plc' if tag in PULSES else 'server'
+    return 'plc' if tag in PLC_COMMANDS else 'server'
 

@@ -24,7 +24,7 @@ def package(name,site=False):
             site=json.loads(Path('site-defaults.json').read_text(encoding='utf-8-sig'))
             settings={key:str(ipaddress.IPv4Address(site[key])) for key in
                       ('analyser_ip','plc_ip','flow_ip','server_ip') if key in site}
-            settings.update({k:site[k] for k in ('end_user','commissioned_by') if k in site})
+            settings.update({k:site[k] for k in ('end_user','commissioned_by','end_logo','vendor_logo') if k in site})
             archive.writestr('site-defaults.json',json.dumps(settings))
     with tempfile.TemporaryDirectory() as temp:
         with zipfile.ZipFile(path) as archive:

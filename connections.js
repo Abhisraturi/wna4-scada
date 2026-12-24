@@ -4,7 +4,7 @@ let config=/*DEFAULTS*/,generation=-1,states={},serial=0,writingEnabled=false,re
 const orderOptions=['','ABCD','BADC','CDAB','DCBA'].map(o=>'<option value="'+o+'">'+(o||'Select')+'</option>').join('');
 function connections(){
  $('message').textContent='';
- $('armed').checked=writingEnabled;
+
  $('endpoints').replaceChildren();
  for(const [k,d] of Object.entries(config)){
 
@@ -68,7 +68,7 @@ async function request(settings){
   $('mode').dataset.state=data.armed?'armed':data.active?'live':'';
   $('mode').textContent=data.armed?'Writes enabled':data.active?'Read only · Polling':'Read only · Stopped';
   notice(data.active?Object.keys(feed).length+' / '+data.total+' tags available':'Open Connections to configure devices');
-  if(settings)$('armed').checked=data.armed;
+
   if(settings)$('message').textContent='Settings saved. Polling continues automatically.';
   paint();
 
@@ -85,7 +85,7 @@ $('devices').onsubmit=e=>{
  e.preventDefault();
  const data=formConfig();
  if(!Object.values(data).some(d=>d.enabled)){$('message').textContent='Select at least one device.';return}
- request({config:data,active:true,armed:$('armed').checked});
+ request({config:data,active:true});
 };
 $('save').onclick=()=>{
  if(!$('devices').reportValidity())return;

@@ -1,6 +1,6 @@
 <dialog id="connections">
 <h2 tabindex="-1" autofocus>Device connections</h2>
-<p id="intro">Selected devices reconnect automatically when the gateway starts. Check the addresses and float order before enabling writes.</p>
+<p id="intro">Selected devices reconnect automatically when the gateway starts. Check the addresses and float order before operating.</p>
 <form id="devices"><div style="overflow:auto"><table>
 <thead><tr><th>Use</th><th>Device</th><th>IPv4 address</th><th>Port</th><th>Unit ID</th><th>Float</th><th>Status</th></tr></thead>
 <tbody id="endpoints"></tbody></table></div>
@@ -8,7 +8,7 @@
 <p>Gas analyser · FC04 input registers (base 1) — N₂O 1, NO 3, NO₂ 5. The PLC handles validation only. Auto-calibration is disabled.</p>
 <p><label>PLC validation pulse (ms) <input id="plcpulseMs" type="number" step="1" min="1" max="5000" placeholder="Unset"></label> Leave blank to lock analyser commands. Use the PLC-approved duration.</p>
 <p><label>Flow drift pulse (ms) <input id="flowpulseMs" type="number" step="1" min="1" max="5000" placeholder="Unset"></label> Use the flow meter’s specified duration. Leave blank to lock cycle starts.</p>
-<p><label><input type="checkbox" id="armed"> Enable direct writes for this session</label> Buttons act immediately. Press Enter to send an edited value.</p>
+<p><strong>Direct writes are always enabled for eligible controls.</strong> Buttons act immediately. Press Enter to send an edited value.</p>
 <footer><button type="button" id="save" hidden>Export settings</button><button id="start">Save &amp; connect</button><button type="button" onclick="$('connections').close()">Close</button></footer>
 <div role="alert" id="message"></div>
 </form></dialog>

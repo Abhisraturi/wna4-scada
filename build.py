@@ -31,7 +31,7 @@ def screen(name):
             links={d.get('attribute'):d.get('tag') for d in obj.iter('dataLink')}
             if name=='validation' and obj.get('id') in VALIDATION:
                 cmd,_,flag,_=VALIDATION[obj.get('id')]
-                links={'value':cmd,'upColor':flag}
+                links={'value':cmd,'upColor':flag or cmd}
             palette=obj.find('.//xForm')
             action=button.find('links/action')
             if action is not None:

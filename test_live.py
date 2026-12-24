@@ -31,9 +31,9 @@ def web(root):
             threading.Thread(target=server.gateway.worker,args=(device,),daemon=True).start()
         subprocess.run(['node','test.cjs','http://'+server.host+'/?project=wna4',str(port),str(start(settings)),str(start(meter)),str(start(plc))],check=True)
         restarted=live.Gateway()
-        assert restarted.config['analyser']['port']==port and restarted.active and not restarted.armed
+        assert restarted.config['analyser']['port']==port and restarted.active and restarted.armed
         assert all(d['enabled'] for d in restarted.config.values())
-        assert Device.writes==[(16,105,2),(15,3,1),(15,0,2),(5,44,65280),(5,44,0)],Device.writes
+        assert Device.writes==[(16,105,2),(15,3,1),(15,0,2),(15,0,2),(5,42,65280),(5,44,65280),(5,44,0),(5,34,65280),(5,34,0),(5,42,0)],Device.writes
         assert Meter.writes==[(15,3,1),(15,3,1)] and Meter.coils[3] is False
         settings.shutdown()
         meter.shutdown()

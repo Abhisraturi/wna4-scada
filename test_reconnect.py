@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as temp, socketserver.TCPServer(('127.0.0.1',
     settings['server'].update(ip='127.0.0.1',port=server.server_address[1],plain='ABCD',enabled=True)
     live.CFG.write_text(json.dumps(settings))
     gateway=live.Gateway()
-    assert gateway.active and not gateway.armed
+    assert gateway.active and gateway.armed
     Meter.coils[3]=True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=gateway.worker,args=('server',),daemon=True).start()

@@ -363,7 +363,7 @@
           "h": 102.0,
           "links": {
             "value": "VALIDATION_MODE_BIT",
-            "upColor": null
+            "upColor": "VALIDATION_MODE_BIT"
           },
           "label": "VALIDATION MODE",
           "size": 32,

@@ -27,7 +27,7 @@ The gas analyser supplies N₂O, NO and NO₂ directly via FC04. Base-1 addresse
 
 ## Operator writes
 
-Writes start locked at gateway launch. In Connections select Enable direct writes for this session and Save & connect. Uncheck it and save again to lock writes while polling continues. This applies across all local tabs. There is no separate operator login. Only use a trusted local workstation.
+Direct writes are automatically enabled for configured devices with distinct endpoints and fresh data. Startup and reconnection only poll devices. Commands require an operator action. This applies across all local tabs. There is no separate operator login. Only use a trusted local workstation.
 
 Control buttons issue a command immediately. For reference values, type a number and press Enter to send it. Escape or leaving the field cancels. There is no confirmation dialog. Stale readings, changed configuration or missing data block the write. Check the device before retrying an uncertain result.
 
@@ -43,7 +43,7 @@ Outlet maintenance uses Maintaince_2 at settings server coil 4. Flow validation 
 
 ## Flow meter drift cycles
 
-In Connections select the flow meter and the settings Modbus server. Check both addresses, unit IDs and byte orders. Use the meter-approved Flow drift pulse time in milliseconds. A blank duration locks cycle starts. Enable writes, connect, and open VALIDATION FT. Mode selection uses the settings server. Commands and feedback use the separate flow meter endpoint.
+In Connections select the flow meter and the settings Modbus server. Check both addresses, unit IDs and byte orders. Use the meter-approved Flow drift pulse time in milliseconds. A blank duration locks cycle starts. Select Save & connect and open Flow drift. Mode selection uses the settings server. Commands and feedback use the separate flow meter endpoint.
 
 | Cycle | Command coil | Discrete feedback |
 | --- | --- | --- |
@@ -56,11 +56,11 @@ The gateway checks validation on, measurement off and all four command and feedb
 
 ## Analyser PLC
 
-Enter the PLC-approved momentary command duration in milliseconds in Connections. Leaving this blank disables the analyser commands. The server issues a single coil command, releases it and checks the command has cleared. Timing is approximate. A network or process failure may prevent release, so verify PLC-side timeout and interlocks before use. The PLC must enforce process limits. A successful command acknowledgement does not confirm physical operation.
+Enter the PLC-approved momentary command duration in milliseconds in Connections. Leaving this blank disables the analyser commands. Validation sets coil 43 and checks its readback. Zero, Low, Mid and High require a fresh ON reading and a second check immediately before dispatch. Measure pulses coil 35, then clears coil 43 after pulse release and verifies the reset. Check coil 36 separately for actual Measure feedback. For each pulse the server issues a single coil command, releases it and checks the command has cleared. Timing is approximate. A network or process failure may prevent release, so verify PLC-side timeout and interlocks before use. The PLC must enforce process limits. A successful command acknowledgement does not confirm physical operation.
 
 | Operation | Command coil (one-based) | Feedback coil |
 | --- | --- | --- |
-| Validation mode | 43 | No separate feedback provided |
+| Validation mode | 43 | 43 (maintained coil readback) |
 | Zero | 39 | 40 |
 | Low | 45 | 46 |
 | Mid | 47 | 48 |
