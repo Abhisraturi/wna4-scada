@@ -202,11 +202,11 @@ aside nav button[aria-current]:after{left:0;height:70%;bottom:15%;width:3px;back
  .tiles,.controlGrid,.settings{min-width:0}
 }
 .siteBand{border-bottom:3px solid #168d86}
-.siteBand .wrap{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;min-height:78px;padding-block:10px;gap:8px}
+.siteBand .wrap{display:grid;grid-template-columns:17% 1fr 17%;align-items:center;min-height:78px;padding-block:10px;gap:8px}
 .siteBand img{width:min(100%,143px)}
 .siteBand .wrap>div:last-child{text-align:right}
 .siteBand .wrap>div:last-child img{width:min(80%,98px)}
-#pageTitle{font-size:clamp(16px,2vw,30px);line-height:1.12;text-align:center;letter-spacing:.045em;color:#102c44}
+#pageTitle{font-size:clamp(15px,1.75vw,26px);line-height:1.2;text-align:center;text-wrap:balance;letter-spacing:.015em;color:#102c44}
 aside{display:flex;flex-direction:column}
 aside>*{flex-shrink:0}
 aside .tools{margin: auto 0 0;padding-top:22px;flex-direction:column;align-items:stretch;gap:6px}
@@ -217,11 +217,11 @@ aside .tools svg{display:block;width:19px}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;z-index:-1;mask-image:linear-gradient(90deg,transparent 49.8%,black 59%)}
 .hero:has(>img) #art{display:none}
 .hero:has(>img) .copy{width:51%;padding:22px 3%}
-.hero:has(>img) #heading{font-size:clamp(24px,2.5vw,40px);margin:0 0 12px}
+.hero:has(>img) #heading{font-size:clamp(17px,1.95vw,34px);letter-spacing:-.02em;text-wrap:balance;margin:0 0 12px}
 .maintaining .hero>img{opacity:.68}
 @media(max-width:760px){
- .siteBand .wrap{min-height:60px;grid-template-columns:1fr 1.9fr 1fr}
- #pageTitle{font-size:clamp(12px,3vw,18px)}
+ .siteBand .wrap{min-height:60px;grid-template-columns:19% 1fr 19%}
+ #pageTitle{font-size:clamp(11px,2.5vw,16px);overflow-wrap:anywhere}
  .hero:has(>img) .copy{width:100%;padding:18px 14px}
  .hero>img{mask-image:linear-gradient(90deg,transparent 50%,#0009 90%)}
  .hero:has(>img) .copy{text-shadow:0 1px 4px #102c44}

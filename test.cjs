@@ -73,8 +73,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await click('Collapse navigation');await click('Expand navigation');
  await click('Values');
  if(process.argv[2])assert.equal(await p.locator('#screen input:read-only').count(),0);
- for(const [button,title] of [['Validation','VALIDATION'],['Overview','MAIN MENU'],['Flow drift','DRIFT VALIDATION'],['Values','VALUES']]){
-   await click(button);assert.equal(await p.locator('#pageTitle').innerText(),title);
+ for(const [button,banner] of [['Validation','WNA-4 STACK ANALYSER'],['Overview','WNA-4 STACK ANALYSER & FLOW'],['Flow drift','Flow meter drift'],['Values','AT WNA-4 ANALYSER VALUES']]){
+   await click(button);
+   assert.equal(await p.locator('#pageTitle').textContent(),'SUPPLY OF GAS ANALYSER FOR THE MEASUREMENT OF N2O, NO, & STACK FLOW');
+   assert.equal(await p.locator('#heading').textContent(),banner);
  }
  await click('Overview');
  assert.deepEqual(errors,[]);console.log('Browser checks passed')

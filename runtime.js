@@ -20,9 +20,9 @@ function icon(key,size=19){
  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';
 }
 const sections=[
- ['main menu','Overview','overview','Stack overview'],
- ['values','Values','values','Reference values'],
- ['validation','Validation','validation','Analyser validation'],
+ ['main menu','Overview','overview','WNA-4 STACK ANALYSER & FLOW'],
+ ['values','Values','values','AT WNA-4 ANALYSER VALUES'],
+ ['validation','Validation','validation','WNA-4 STACK ANALYSER'],
  ['drift validation','Flow drift','wind','Flow meter drift']
 ];
 function foldMenu(folded){
@@ -63,7 +63,7 @@ const valuesRows=['NO cylinder','N₂O low · 20–30%','N₂O mid · 50–60%',
 function draw(name){
  editing=null;
  page=name;
- document.title=$('pageTitle').textContent=name.toUpperCase();
+ document.title=name.toUpperCase();
  $('heading').textContent=sections.find(s=>s[0]===name)[3];
  for(const btn of document.querySelectorAll('nav button')){
   if(btn.dataset.page===name)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');

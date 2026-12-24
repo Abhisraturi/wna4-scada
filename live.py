@@ -350,7 +350,7 @@ if __name__=='__main__':
             client=http.client.HTTPConnection(test.host,timeout=5)
             client.request('GET','/?project=wna4')
             page=client.getresponse().read()
-            assert b'Stack overview' in page and test.token.encode() in page
+            assert b'WNA-4 STACK ANALYSER &amp; FLOW' in page and test.token.encode() in page
             client.request('GET','/state',headers={'X-K8':test.token})
             state=json.loads(client.getresponse().read())
             assert not state['active'] and not state['armed'] and not state['writable']
