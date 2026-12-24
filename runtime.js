@@ -53,6 +53,7 @@ const symbol=(key,size=22)=>'<span class="symbol">'+icon(key,size)+'</span>';
 const heading=(key,title)=>'<div class="title">'+icon(key,21)+'<h2>'+title+'</h2></div>';
 const valuesRows=['NO cylinder','N₂O low · 20–30%','N₂O mid · 50–60%','N₂O span · 80–100%'];
 function draw(name){
+ editing=null;
  page=name;
  $('heading').textContent=sections.find(s=>s[0]===name)[3];
  for(const btn of document.querySelectorAll('nav button')){
@@ -71,8 +72,8 @@ function draw(name){
   fields.sort((a,b)=>Math.abs(a.y-b.y)<20?a.x-b.x:a.y-b.y);
   screenEl.innerHTML='<section class="panel"><div class="sectionTitle">'+heading('values','Cylinder and span settings')+'</div><div class="settings">'+
    ['Reference','Minimum','Maximum','Expected','Unit'].map(t=>'<span class="caption">'+t+'</span>').join('')+
-   valuesRows.map((label,row)=>'<div><span class="rowLabel">'+label+'</span>'+['Minimum','Maximum','Expected'].map((t,col)=>'<label data-caption="'+t+'"><input readonly aria-haspopup="dialog" aria-label="'+fields[row*3+col].tag+'"></label>').join('')+'<small>'+(row?'mg/m³':'ppm')+'</small></div>').join('')+
-   '</div><p class="hint">Select a reading to edit it when writes are enabled. Each change requires confirmation.</p></section>';
+   valuesRows.map((label,row)=>'<div><span class="rowLabel">'+label+'</span>'+['Minimum','Maximum','Expected'].map((t,col)=>'<label data-caption="'+t+'"><input readonly aria-label="'+fields[row*3+col].tag+'"></label>').join('')+'<small>'+(row?'mg/m³':'ppm')+'</small></div>').join('')+
+   '</div><p class="hint">When writes are enabled, type a value and press Enter to send it directly. Escape cancels the edit.</p></section>';
  }else{
   const drift=name==='drift validation';
   screenEl.innerHTML='<section class="panel">'+heading(drift?'wind':'validation',drift?'FT-5101 · Drift checks':'WNA-4 · Validation controls')+
@@ -82,15 +83,13 @@ function draw(name){
  for(const el of screenEl.querySelectorAll('input')){
   el.item=fields.find(i=>i.tag===el.getAttribute('aria-label'));
   el.title=el.item.tag;
-  if(name==='values'){
-   el.onclick=()=>editControl(el.item);
-   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();editControl(el.item)}};
-  }
+  if(name==='values')bindField(el);
  }
  screenEl.querySelectorAll('[data-command]').forEach((el,j)=>{
   const i=controls[j];el.item={...i,label:labels[i.links.value]};
   el.title=[i.links.value,i.links.upColor].filter(Boolean).join(' / ');
-  el.onclick=()=>editControl(el.item);
+  el.onclick=e=>{if(e.detail<2)editControl(el.item)};
+  el.onkeydown=e=>{if(e.repeat)e.preventDefault()};
  });
  paint();
 }
@@ -98,16 +97,24 @@ function badge(el,text,style=''){
  el.textContent=text;el.className='status '+style;
 }
 function paint(){
+ paintAlerts();
  for(const line of screenEl.querySelectorAll('.device')){
   const key=line.dataset.id,d=config[key],status=states[key]||'Stopped';
   line.querySelector('.ip').textContent=d.ip+':'+d.port;
-  const ok=/^\d+ read$/.test(status);
-  badge(line.querySelector('.status'),status,ok?'good':/^(Disabled|Stopped)$/.test(status)?'':'bad');
+  const [level,label]=quality(key);
+  line.dataset.level=level;
+  badge(line.querySelector('.status'),label,level);
+  line.title=status;
  }
  for(const el of screenEl.querySelectorAll('input')){
   const i=el.item,num=feed[i.tag];
-  el.value=Number.isFinite(num)?num.toFixed(i.digits):'—';
-  el.tabIndex=writable[i.tag]?0:-1;
+  const editable=page==='values'&&!!writable[i.tag]&&!sending;
+  if(editing?.el===el&&(!editable||editing.op.generation!==generation)){
+   editing=null;result('Edit cancelled because the connection changed.','error');
+  }
+  el.readOnly=!editable;
+  if(editing?.el!==el)el.value=Number.isFinite(num)?num.toFixed(i.digits):'—';
+  el.tabIndex=editable?0:-1;
   if(page==='main menu'){
    el.style.width=Math.max(1.1,el.value.length*.64)+'em';
    el.style.fontSize=el.value.length>3?'min(40px,'+(116/el.value.length)+'cqi)':'';
@@ -115,7 +122,7 @@ function paint(){
  }
  for(const btn of screenEl.querySelectorAll('[data-command]')){
   const l=btn.item.links,on=feed[l.upColor],maintenance=page==='main menu';
-  btn.disabled=!writable[l.value]||!!feed[l.disabled];
+  btn.disabled=sending||!writable[l.value]||!!feed[l.disabled];
   const target=maintenance?screenEl.querySelector('.maintenance .status'):btn.querySelector('.status');
   badge(target,!l.upColor?'Command':on==null?'Unavailable':on?'Active':maintenance?'Off':'Idle',on?'good':'');
   if(on!=null)btn.setAttribute('aria-pressed',String(on));else btn.removeAttribute('aria-pressed');

@@ -22,14 +22,14 @@ All default IPs are placeholders. Set the actual device addresses at the site be
 The gas analyser supplies N₂O, NO and NO₂ directly via FC04. Base-1 addresses 1, 3 and 5 map to protocol offsets 0, 2 and 4, respectively. Each reading spans two registers. The PLC handles validation commands and feedback. Stack flow comes from the flow meter at holding register 400001. The settings server is a separate service. Change its loopback address if it runs elsewhere.
 
 1. Verify IP addresses, ports and unit IDs in Connections. Select Use for each required device. Choose the float order confirmed for each device. ABCD means the first wire byte is the most significant. The driver treats 300001, 400001, 100001 and coil 1 as offset zero. Verify against the commissioned HMI before relying on readings.
-2. Save & connect begins monitoring. Settings are stored in wna4-connections.json. Restarting the gateway leaves polling stopped. Stop polling stops further reads after current requests finish. Closing a browser tab does not stop the gateway.
-3. Overview shows the four measurements, device status and outlet maintenance. Values contains the reference settings. Validation controls the analyser and Flow drift contains the meter checks. The interface does not record history.
+2. Save & connect stores device settings. The gateway starts polling selected devices automatically at launch and retries each independently until the gateway closes. Closing only a browser tab leaves the gateway running. Each worker waits two seconds between read cycles. Float readings stay blank until their byte order is selected.
+3. Overview shows measurements and device status. Amber identifies missing configuration or incomplete data. Red identifies failed or stale connections. Green means all requested readings were received. An amber maintenance banner appears on every page while the outlet status is active. If its feedback is lost, the last active state remains flagged as unverified. No historical recording is included.
 
 ## Operator writes
 
-The gateway starts locked. Use Connections to verify the endpoints and select Enable writes for this connection before Save & connect. This enables controls across tabs connected to the same gateway. Stop polling or reconnect without the checkbox to lock writes. The app requires fresh readings and a nonzero unit ID. Only use a trusted local workstation. There is no separate operator login.
+Writes start locked at gateway launch. In Connections select Enable direct writes for this session and Save & connect. Uncheck it and save again to lock writes while polling continues. This applies across all local tabs. There is no separate operator login. Only use a trusted local workstation.
 
-Select a value or button and review the destination before Confirm write. A stale value, changed configuration or a missing reading blocks the operation. If the result is uncertain, check the field device before any further command.
+Control buttons issue a command immediately. For reference values, type a number and press Enter to send it. Escape or leaving the field cancels. There is no confirmation dialog. Stale readings, changed configuration or missing data block the write. Check the device before retrying an uncertain result.
 
 The settings server handles the 12 numeric fields as pairs of holding registers. Corrections apply to the generated web app and its polling map. The original Studio files are unchanged.
 
@@ -75,4 +75,4 @@ Run python -B build.py to regenerate Analyser.html and tag-map.json. Run python 
 
 On Windows x64 use Python 3.13 with PyInstaller 6.17.0. Run `python -B package_windows.py` to create the generic ZIP and SHA-256 file under dist. The script extracts the ZIP in a temporary directory and runs the executable's self-test.
 
-For a separate customer copy, create an untracked site-defaults.json with one key named `analyser_ip` and an IPv4 string value. Run `python -B package_windows.py --site`. Keep this ZIP private to that site. The generic release and the site copy contain the same executable. The optional file is used only when the analyser has no saved settings.
+For a separate customer copy, create an untracked site-defaults.json with IPv4 strings for `analyser_ip`, `plc_ip`, `flow_ip` and `server_ip` as applicable. Run `python -B package_windows.py --site`. Keep this ZIP private to that site. The generic release and the site copy contain the same executable. Each included device starts polling on first launch. Existing saved selections take precedence.

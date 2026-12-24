@@ -163,6 +163,37 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:
  .tile .symbol{display:none}nav button{font-size:12px}
 }
 
+
+[hidden]{display:none!important}
+#maintenanceAlert{position:sticky;top:0;z-index:10;background:linear-gradient(108deg,#ffca38,#ff981f);color:#3e2403;border-block:2px solid #d67500;box-shadow:0 3px 12px #51310e25}
+#maintenanceAlert:before{content:"";display:block;height:6px;background:repeating-linear-gradient(120deg,#372917 0 12px,transparent 12px 24px)}
+#maintenanceAlert .wrap{display:flex;align-items:center;gap:18px;padding:12px 0}
+#maintenanceTitle{display:block;text-transform:uppercase;font-size:clamp(21px,2.2vw,34px);line-height:1.12;letter-spacing:.65px;font-weight:800}
+#maintenanceDetail{font-weight:600;margin-top:3px}
+.warningMark,#connectionIcon{display:inline-grid;place-items:center;border-radius:50%;flex:none}
+.warningMark{width:49px;height:49px;font-size:34px;color:#ffbe29;background:#39240b;font-weight:800}
+#maintenanceAlert.uncertain{background:#ffdfad;border-color:#d34d15;color:#8c260d}
+.maintaining .hero{background:linear-gradient(110deg,#30251d,#603909 70%,#93520b)}
+.maintaining .eyebrow{color:#ffda88}
+.maintaining .maintenance{border:2px solid #dd8610;background:#fff9e9}
+.maintaining .maintenance .status.good{background:#ffdc85;color:#753300}
+#connectionAlert,#sendResult{border:1px solid;border-radius:10px;padding:10px 16px;margin:14px 0 0;font-size:14px}
+#connectionAlert{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+#connectionIcon{width:21px;height:21px;border:1.5px solid}
+#connectionDetail{overflow-wrap:anywhere}
+#connectionAlert[data-level=good],#sendResult[data-kind=ok]{background:#e1f7ec;color:#075d42;border-color:#88cdb4}
+#connectionAlert[data-level=bad]{background:#fff4d8;color:#844904;border-color:#efc364}
+#connectionAlert[data-level=lost],#sendResult[data-kind=error],.status.lost{background:#ffebea;color:#aa231d;border-color:#f2a6a4}
+#sendResult{position:sticky;top:6px;z-index:9;margin-bottom:10px;overflow-wrap:anywhere}
+.maintaining #sendResult{top:108px}
+#sendResult[data-kind=waiting]{background:#ebf3ff;color:#194a86}
+#sendResult:not([hidden])+.hero,#connectionAlert~.hero{margin-top:14px}
+.device[data-level=lost] h3{color:#af2319}
+.device[data-level=bad] h3{color:#935508}
+.settings input[tabindex="0"]{cursor:text}
+.settings input:focus{background:#fff;outline:3px solid #1a8d88}
+@media(max-width:700px){#connectionDetail{font-size:12px;width:100%}#maintenanceAlert .wrap{gap:10px}.warningMark{width:34px;height:34px;font-size:23px}#maintenanceDetail{font-size:13px}}
+@media(min-width:1051px) and (max-height:850px){.maintaining .copy{padding:12px 26px}.maintaining h1{font-size:27px;margin:4px 0 8px}.maintaining .device{min-height:44px}.maintaining .mainValue{margin-top:5px}.maintaining .panel,.maintaining .tile{padding:13px 18px}.maintaining .control{min-height:68px;padding:10px 14px}}
 </style></head>
 <body>
 <header><div class="bar wrap">
@@ -170,26 +201,22 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:
 <nav aria-label="Main"></nav>
 <div class="tools"><button id="source" onclick="connections()">Connections</button><button id="expand" aria-label="Full screen" title="Full screen"></button></div>
 </div></header>
+<div id="maintenanceAlert" role="alert" hidden><div class="wrap"><span class="warningMark" aria-hidden="true">!</span><div><strong id="maintenanceTitle"></strong><div id="maintenanceDetail"></div></div></div></div>
 <main class="wrap">
+<div id="connectionAlert" role="status"><b id="connectionIcon"></b><strong id="connectionTitle"></strong><span id="connectionDetail"></span></div>
+<div id="sendResult" role="status" hidden></div>
 <section class="hero">
 <div id="art" aria-hidden="true"><svg viewBox="0 0 780 220" preserveAspectRatio="xMaxYMax slice" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="mesh" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#93deec" stroke-opacity=".11"/></pattern><linearGradient id="steel"><stop stop-color="#164458"/><stop offset=".6" stop-color="#287085"/><stop offset="1" stop-color="#15394e"/></linearGradient></defs><rect width="780" height="220" fill="url(#mesh)"/><circle cx="590" cy="173" r="143" fill="#32cbbb" opacity=".09"/><circle cx="590" cy="173" r="143" fill="none" stroke="#77d0cf" stroke-opacity=".25" stroke-dasharray="3 6"/><path d="M0 220V133h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M21 220V159h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M42 220V185h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M63 220V158h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M84 220V184h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M105 220V157h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M126 220V183h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M147 220V156h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M168 220V182h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M189 220V155h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M210 220V181h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M231 220V154h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M252 220V180h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M273 220V153h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M294 220V179h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M315 220V152h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M336 220V178h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M357 220V151h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M378 220V177h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M399 220V150h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M420 220V176h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M441 220V149h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M462 220V175h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M483 220V148h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M504 220V174h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M525 220V147h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M546 220V173h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M567 220V146h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M588 220V172h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M609 220V145h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M630 220V171h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M651 220V144h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M672 220V170h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M693 220V143h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M714 220V169h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M735 220V142h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M756 220V168h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M777 220V141h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><path d="M798 220V167h22V220" stroke="#266478" stroke-width="1" fill="#195065"/><g opacity=".66" transform="translate(242 117)"><path d="M0 160V0h9v160M-4 160V-8M-8 15H13M-8 33H13M-8 51H13" stroke="#4b9ca9" stroke-width="1" fill="#10344c"/></g><g opacity=".66" transform="translate(408 78)"><path d="M0 160V0h9v160M-4 160V-8M-8 15H13M-8 33H13M-8 51H13" stroke="#4b9ca9" stroke-width="1" fill="#10344c"/></g><g opacity=".66" transform="translate(695 90)"><path d="M0 160V0h9v160M-4 160V-8M-8 15H13M-8 33H13M-8 51H13" stroke="#4b9ca9" stroke-width="1" fill="#10344c"/></g><g opacity=".66" transform="translate(752 60)"><path d="M0 160V0h9v160M-4 160V-8M-8 15H13M-8 33H13M-8 51H13" stroke="#4b9ca9" stroke-width="1" fill="#10344c"/></g><g transform="translate(305 148)"><path d="M0 100V0Q45.0 -30 90 0V100M0 0h90M0 9h90" stroke="#76b9c7" stroke-width="1" fill="url(#steel)"/><path d="M10 80V-9h7v89" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 0h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 6h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 12h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 18h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 24h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 30h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 36h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 42h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 48h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 54h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 60h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 66h7" stroke="#6eb7c3" stroke-width="1" fill="none"/></g><g transform="translate(654 137)"><path d="M0 100V0Q41.0 -30 82 0V100M0 0h82M0 9h82" stroke="#76b9c7" stroke-width="1" fill="url(#steel)"/><path d="M10 80V-9h7v89" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 0h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 6h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 12h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 18h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 24h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 30h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 36h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 42h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 48h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 54h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 60h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 66h7" stroke="#6eb7c3" stroke-width="1" fill="none"/></g><g transform="translate(493 155)"><path d="M0 100V0Q47.5 -30 95 0V100M0 0h95M0 9h95" stroke="#76b9c7" stroke-width="1" fill="url(#steel)"/><path d="M10 80V-9h7v89" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 0h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 6h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 12h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 18h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 24h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 30h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 36h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 42h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 48h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 54h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 60h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 66h7" stroke="#6eb7c3" stroke-width="1" fill="none"/></g><g transform="translate(204 181)"><path d="M0 100V0Q37.5 -30 75 0V100M0 0h75M0 9h75" stroke="#76b9c7" stroke-width="1" fill="url(#steel)"/><path d="M10 80V-9h7v89" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 0h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 6h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 12h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 18h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 24h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 30h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 36h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 42h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 48h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 54h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 60h7" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M10 66h7" stroke="#6eb7c3" stroke-width="1" fill="none"/></g><g transform="translate(451 59)"><path d="M-6 200L0 0h20l6 200" stroke="#a2d4df" stroke-width="1" fill="url(#steel)"/><path d="M-0.3 1h20.6v14h-20.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-1.3 33h22.6v14h-22.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-2.3 65h24.6v14h-24.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-10 5h40v6h-40zM-8 11v185M-3 11v185M-12 93h44v7h-44z" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 16h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 21h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 26h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 31h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 36h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 41h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 46h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 51h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 56h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 61h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 66h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 71h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 76h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 81h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 86h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 91h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 96h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 101h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 106h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 111h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 116h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 121h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 126h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 131h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 136h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 141h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 146h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 151h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 156h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 161h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 166h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 171h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 176h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 181h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 186h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 191h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><circle cx="10.0" cy="-5" r="3" fill="#ffc87f"/></g><g transform="translate(598 24)"><path d="M-6 200L0 0h30l6 200" stroke="#a2d4df" stroke-width="1" fill="url(#steel)"/><path d="M-0.3 1h30.6v14h-30.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-1.3 33h32.6v14h-32.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-2.3 65h34.6v14h-34.6z" stroke="none" stroke-width="1" fill="#78c7c8"/><path d="M-10 5h50v6h-50zM-8 11v185M-3 11v185M-12 93h54v7h-54z" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 16h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 21h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 26h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 31h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 36h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 41h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 46h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 51h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 56h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 61h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 66h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 71h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 76h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 81h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 86h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 91h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 96h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 101h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 106h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 111h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 116h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 121h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 126h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 131h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 136h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 141h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 146h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 151h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 156h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 161h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 166h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 171h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 176h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 181h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 186h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><path d="M-8 191h5" stroke="#6eb7c3" stroke-width="1" fill="none"/><circle cx="15.0" cy="-5" r="3" fill="#ffc87f"/></g><g transform="translate(282 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><g transform="translate(380 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><g transform="translate(526 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><g transform="translate(678 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><g transform="translate(739 0)"><path d="M0 220V118h38v102M-6 118h50v-7h-50z" stroke="#80b9c7" stroke-width="1" fill="#14394d"/><path d="M0 118h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 144h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 170h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/><path d="M0 196h38l-38 26h38l-38-26" stroke="#5196a7" stroke-width="1" fill="none"/></g><path d="M100 174H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v24q0 10 10 10H790" stroke="#80c1cd" stroke-width="6" fill="none"/><path d="M100 174H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v24q0 10 10 10H790" stroke="#1c5266" stroke-width="4" fill="none"/><path d="M100 186H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v36q0 10 10 10H790" stroke="#80c1cd" stroke-width="6" fill="none"/><path d="M100 186H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v36q0 10 10 10H790" stroke="#1c5266" stroke-width="4" fill="none"/><path d="M100 198H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v48q0 10 10 10H790" stroke="#80c1cd" stroke-width="6" fill="none"/><path d="M100 198H418q12 0 12-12V145q0-10 10-10h46q10 0 10 10v48q0 10 10 10H790" stroke="#1c5266" stroke-width="4" fill="none"/><path d="M125 225v-44h78v44M125 181l40-13 38 13" stroke="#65adbd" stroke-width="1" fill="#12394c"/><path d="M134 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M147 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M160 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M173 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M186 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M330 225v-44h78v44M330 181l40-13 38 13" stroke="#65adbd" stroke-width="1" fill="#12394c"/><path d="M339 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M352 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M365 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M378 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M391 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M565 225v-44h78v44M565 181l40-13 38 13" stroke="#65adbd" stroke-width="1" fill="#12394c"/><path d="M574 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M587 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M600 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M613 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M626 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M714 225v-44h78v44M714 181l40-13 38 13" stroke="#65adbd" stroke-width="1" fill="#12394c"/><path d="M723 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M736 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M749 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/><path d="M762 191h7v6h-7z" stroke="none" stroke-width="1" fill="#e9bb78"/><path d="M775 191h7v6h-7z" stroke="none" stroke-width="1" fill="#6fbac3"/></svg></div>
 <div class="copy"><div class="eyebrow"><span></span> WNA-4 &nbsp; / &nbsp; Emissions monitoring</div>
 <h1 id="heading">Stack overview</h1>
-<div class="meta"><strong id="mode">Read only · Stopped</strong><span id="notice" role="status">No equipment connected</span></div></div>
+<div class="meta"><strong id="mode">Connecting</strong><span id="notice" role="status">No equipment connected</span></div></div>
 </section>
 <div id="screen"></div>
 <div class="foot"><span id="security"></span><time id="clock"></time></div>
 </main>
-<dialog id="change" aria-labelledby="changeTitle">
-<form id="changeForm">
-<h2 id="changeTitle"></h2><p id="destination"></p><p id="changeInfo"></p>
-<label id="numberLine">New value <input id="entry" type="number" required min="-2147480000" max="2147480000" step="0.01"></label>
-<p id="sendResult" role="status"></p>
-<footer><button type="button" id="cancel">Cancel</button><button id="send" type="submit">Confirm write</button></footer>
-</form></dialog>
 <dialog id="connections">
 <h2 tabindex="-1" autofocus>Device connections</h2>
-<p id="intro">Choose devices and verify their addresses before starting. Writes start locked. Enable them only after checking the device, addresses and byte order.</p>
+<p id="intro">Selected devices reconnect automatically when the gateway starts. Check the addresses and float order before enabling writes.</p>
 <form id="devices"><div style="overflow:auto"><table>
 <thead><tr><th>Use</th><th>Device</th><th>IPv4 address</th><th>Port</th><th>Unit ID</th><th>Float</th><th>Status</th></tr></thead>
 <tbody id="endpoints"></tbody></table></div>
@@ -197,8 +224,8 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:
 <p>Gas analyser · FC04 input registers (base 1) — N₂O 1, NO 3, NO₂ 5. The PLC handles validation only. Auto-calibration is disabled.</p>
 <p><label>PLC validation pulse (ms) <input id="plcpulseMs" type="number" step="1" min="1" max="5000" placeholder="Unset"></label> Leave blank to lock analyser commands. Use the PLC-approved duration.</p>
 <p><label>Flow drift pulse (ms) <input id="flowpulseMs" type="number" step="1" min="1" max="5000" placeholder="Unset"></label> Use the flow meter’s specified duration. Leave blank to lock cycle starts.</p>
-<p><label><input type="checkbox" id="armed"> Enable writes for this connection</label> • Values, outlet maintenance, flow modes, drift cycles and mapped PLC validation commands</p>
-<footer><button type="button" id="stop">Stop polling</button><button type="button" id="save">Save &amp; stop</button><button id="start">Save &amp; connect</button><button type="button" onclick="$('connections').close()">Close</button></footer>
+<p><label><input type="checkbox" id="armed"> Enable direct writes for this session</label> Buttons act immediately. Press Enter to send an edited value.</p>
+<footer><button type="button" id="save" hidden>Export settings</button><button id="start">Save &amp; connect</button><button type="button" onclick="$('connections').close()">Close</button></footer>
 <div role="alert" id="message"></div>
 </form></dialog>
 
@@ -263,6 +290,7 @@ const symbol=(key,size=22)=>'<span class="symbol">'+icon(key,size)+'</span>';
 const heading=(key,title)=>'<div class="title">'+icon(key,21)+'<h2>'+title+'</h2></div>';
 const valuesRows=['NO cylinder','N₂O low · 20–30%','N₂O mid · 50–60%','N₂O span · 80–100%'];
 function draw(name){
+ editing=null;
  page=name;
  $('heading').textContent=sections.find(s=>s[0]===name)[3];
  for(const btn of document.querySelectorAll('nav button')){
@@ -281,8 +309,8 @@ function draw(name){
   fields.sort((a,b)=>Math.abs(a.y-b.y)<20?a.x-b.x:a.y-b.y);
   screenEl.innerHTML='<section class="panel"><div class="sectionTitle">'+heading('values','Cylinder and span settings')+'</div><div class="settings">'+
    ['Reference','Minimum','Maximum','Expected','Unit'].map(t=>'<span class="caption">'+t+'</span>').join('')+
-   valuesRows.map((label,row)=>'<div><span class="rowLabel">'+label+'</span>'+['Minimum','Maximum','Expected'].map((t,col)=>'<label data-caption="'+t+'"><input readonly aria-haspopup="dialog" aria-label="'+fields[row*3+col].tag+'"></label>').join('')+'<small>'+(row?'mg/m³':'ppm')+'</small></div>').join('')+
-   '</div><p class="hint">Select a reading to edit it when writes are enabled. Each change requires confirmation.</p></section>';
+   valuesRows.map((label,row)=>'<div><span class="rowLabel">'+label+'</span>'+['Minimum','Maximum','Expected'].map((t,col)=>'<label data-caption="'+t+'"><input readonly aria-label="'+fields[row*3+col].tag+'"></label>').join('')+'<small>'+(row?'mg/m³':'ppm')+'</small></div>').join('')+
+   '</div><p class="hint">When writes are enabled, type a value and press Enter to send it directly. Escape cancels the edit.</p></section>';
  }else{
   const drift=name==='drift validation';
   screenEl.innerHTML='<section class="panel">'+heading(drift?'wind':'validation',drift?'FT-5101 · Drift checks':'WNA-4 · Validation controls')+
@@ -292,15 +320,13 @@ function draw(name){
  for(const el of screenEl.querySelectorAll('input')){
   el.item=fields.find(i=>i.tag===el.getAttribute('aria-label'));
   el.title=el.item.tag;
-  if(name==='values'){
-   el.onclick=()=>editControl(el.item);
-   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();editControl(el.item)}};
-  }
+  if(name==='values')bindField(el);
  }
  screenEl.querySelectorAll('[data-command]').forEach((el,j)=>{
   const i=controls[j];el.item={...i,label:labels[i.links.value]};
   el.title=[i.links.value,i.links.upColor].filter(Boolean).join(' / ');
-  el.onclick=()=>editControl(el.item);
+  el.onclick=e=>{if(e.detail<2)editControl(el.item)};
+  el.onkeydown=e=>{if(e.repeat)e.preventDefault()};
  });
  paint();
 }
@@ -308,16 +334,24 @@ function badge(el,text,style=''){
  el.textContent=text;el.className='status '+style;
 }
 function paint(){
+ paintAlerts();
  for(const line of screenEl.querySelectorAll('.device')){
   const key=line.dataset.id,d=config[key],status=states[key]||'Stopped';
   line.querySelector('.ip').textContent=d.ip+':'+d.port;
-  const ok=/^\d+ read$/.test(status);
-  badge(line.querySelector('.status'),status,ok?'good':/^(Disabled|Stopped)$/.test(status)?'':'bad');
+  const [level,label]=quality(key);
+  line.dataset.level=level;
+  badge(line.querySelector('.status'),label,level);
+  line.title=status;
  }
  for(const el of screenEl.querySelectorAll('input')){
   const i=el.item,num=feed[i.tag];
-  el.value=Number.isFinite(num)?num.toFixed(i.digits):'—';
-  el.tabIndex=writable[i.tag]?0:-1;
+  const editable=page==='values'&&!!writable[i.tag]&&!sending;
+  if(editing?.el===el&&(!editable||editing.op.generation!==generation)){
+   editing=null;result('Edit cancelled because the connection changed.','error');
+  }
+  el.readOnly=!editable;
+  if(editing?.el!==el)el.value=Number.isFinite(num)?num.toFixed(i.digits):'—';
+  el.tabIndex=editable?0:-1;
   if(page==='main menu'){
    el.style.width=Math.max(1.1,el.value.length*.64)+'em';
    el.style.fontSize=el.value.length>3?'min(40px,'+(116/el.value.length)+'cqi)':'';
@@ -325,72 +359,111 @@ function paint(){
  }
  for(const btn of screenEl.querySelectorAll('[data-command]')){
   const l=btn.item.links,on=feed[l.upColor],maintenance=page==='main menu';
-  btn.disabled=!writable[l.value]||!!feed[l.disabled];
+  btn.disabled=sending||!writable[l.value]||!!feed[l.disabled];
   const target=maintenance?screenEl.querySelector('.maintenance .status'):btn.querySelector('.status');
   badge(target,!l.upColor?'Command':on==null?'Unavailable':on?'Active':maintenance?'Off':'Idle',on?'good':'');
   if(on!=null)btn.setAttribute('aria-pressed',String(on));else btn.removeAttribute('aria-pressed');
   if(maintenance)btn.innerHTML=icon(btn.disabled?'lock':'tool',17)+(on==null?'Outlet maintenance':on?'Exit maintenance':'Enter maintenance');
  }
 }
-let writable={},revision=0,pending=null,sending=false;
-function editControl(i){
- const tag=i.tag||i.links.value;
- const rule=writable[tag];
- if(!rule||sending)return;
- const device=config[rule.device], numeric=rule.kind==='number',pulse=rule.kind==='pulse';
+let writable={},revision=0,sending=false,editing=null;
+let lastMaintenance=null,lastServer='',messageTimer;
+function result(text,kind){
+ clearTimeout(messageTimer);
+ const el=$('sendResult');
+ el.hidden=false;el.dataset.kind=kind;el.textContent=text;
+ if(kind==='ok')messageTimer=setTimeout(()=>{el.hidden=true},6500);
+}
+function prepare(i){
+ const tag=i.tag||i.links.value,rule=writable[tag];
+ if(!rule||sending)return null;
  const expected={[tag]:feed[tag]};
  if(rule.kind==='mode'){
   for(const key of ['Stack_Flow_Meter_Validation_Bit','Stack_Flow_Measure_Mode'])expected[key]=feed[key];
  }
- pending={tag,expected,generation,revision,value:pulse?true:!feed[tag],kind:rule.kind,feedback:i.links?.upColor};
- $('changeTitle').textContent=numeric?'Edit '+tag:i.label;
- $('destination').textContent=device.name+' • '+device.ip+':'+device.port+' • Unit '+device.unit+' • '+(numeric?'Register ':'Coil ')+rule.address;
- $('numberLine').hidden=!numeric;
- $('entry').disabled=!numeric;
- $('entry').value=numeric?feed[tag].toFixed(i.digits):'';
- $('changeInfo').textContent=numeric?'Current value '+$('entry').value+' • '+device.plain:
-   pulse?tag+' • '+device.pulseMs+' ms pulse. '+(pending.feedback?'Feedback: '+pending.feedback:'No separate feedback is mapped.'):
-   tag+' • '+(feed[tag]?'ON → OFF':'OFF → ON')+(rule.kind==='mode'?'. The other flow mode will be cleared.':'');
- $('sendResult').textContent='';
- $('send').hidden=false;
- $('cancel').textContent='Cancel';
- $('change').showModal();
- if(numeric)$('entry').select();else $('cancel').focus();
+ return {tag,expected,generation,revision,value:rule.kind==='pulse'?true:!feed[tag],kind:rule.kind,feedback:i.links?.upColor,label:i.label||tag};
 }
-$('change').oncancel=e=>{if(sending)e.preventDefault()};
-$('cancel').onclick=()=>$('change').close();
-$('changeForm').onsubmit=async e=>{
- e.preventDefault();
- if(!pending||sending||$('send').hidden)return;
- const op=pending;
- if(op.kind==='number')op.value=$('entry').valueAsNumber;
- sending=true;
- $('send').disabled=$('cancel').disabled=true;
- $('entry').disabled=true;
- $('sendResult').textContent='Waiting for device response…';
+function bindField(el){
+ el.inputMode='decimal';
+ el.onfocus=()=>{
+  const op=prepare(el.item);
+  if(!op)return;
+  editing={el,op,initial:el.value};el.select();
+ };
+ el.onblur=()=>{if(editing?.el===el){editing=null;paint()}};
+ el.onkeydown=e=>{
+  if(e.key==='Escape'){el.blur();return}
+  if(e.key!=='Enter'||e.repeat||editing?.el!==el)return;
+  e.preventDefault();
+  const {op,initial}=editing;
+  const raw=el.value.trim();
+  if(!/^[+-]?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw)){
+   result('Enter a number with up to two decimal places.','error');return;
+  }
+  op.value=Number(raw);
+  el.blur();
+  if(Number(initial)!==op.value)sendCommand(op);
+ };
+}
+function editControl(i){sendCommand(prepare(i))}
+async function sendCommand(op){
+ if(!op||sending)return;
+ if(!writable[op.tag]||op.generation!==generation||op.revision!==revision||
+    Object.keys(op.expected).some(k=>feed[k]!==op.expected[k])){
+  result('Reading changed or connection lost. No command sent.','error');return;
+ }
+ sending=true;paint();
+ result('Sending · '+op.label,'waiting');
  try{
-  const response=await fetch('/write',{headers,method:'POST',body:JSON.stringify(op),signal:AbortSignal.timeout(20000)});
+  const response=await fetch('/write',{headers,method:'POST',body:JSON.stringify(op),signal:AbortSignal.timeout(25000)});
   const data=await response.json();
   if(!data.ok)throw Error(data.error||'No acknowledgement');
-  $('sendResult').textContent=op.kind==='pulse'?'Pulse acknowledged and released. '+(op.feedback?'Check the feedback indicator for process status.':'Mode is unconfirmed.'):'Write verified by device readback.';
+  result(op.label+' · '+(op.kind==='pulse'?'Pulse released. '+(op.feedback?'Check device feedback.':'No mode feedback available.'):'Device readback verified.'),'ok');
  }catch(err){
-  $('sendResult').textContent=err.name==='Error'?err.message:'Result unknown. Check device state before retrying.';
+  result(op.label+' · '+(err.name==='Error'?err.message:'Result unknown. Check the device before retrying.'),'error');
  }finally{
-  $('send').hidden=true;
-  $('cancel').textContent='Close';
-  $('send').disabled=$('cancel').disabled=false;
-  sending=false;pending=null;
-  request();
+  writable={};sending=false;paint();request();
  }
-};
-
+}
+function quality(key){
+ const status=states[key]||(online?'Connecting':'Preview');
+ if(/^\d+ read$/.test(status))return ['good','Connected'];
+ if(['Connecting','Disabled','Preview','Set float order'].includes(status)||status.includes('unavailable'))return ['bad',status];
+ return ['lost',status];
+}
+function paintAlerts(){
+ const device=config.server,source=[device.ip,device.port,device.unit].join('/');
+ if(lastServer!==source){lastMaintenance=null;lastServer=source}
+ const current=feed.Maintaince_2;
+ if(typeof current==='boolean')lastMaintenance=current;
+ const alert=$('maintenanceAlert');
+ const uncertain=current==null&&lastMaintenance===true;
+ alert.hidden=!(current===true||uncertain);
+ document.body.classList.toggle('maintaining',!alert.hidden);
+ alert.classList.toggle('uncertain',uncertain);
+ const title=uncertain?'Maintenance last seen active':'Maintenance mode active';
+ if($('maintenanceTitle').textContent!==title)$('maintenanceTitle').textContent=title;
+ $('maintenanceDetail').textContent=uncertain?'Outlet feedback lost · Verify device state':'Stack outlet · Maintenance feedback ON';
+ const bad=[],lost=[];
+ for(const [key,d] of Object.entries(config)){
+  const [level,label]=quality(key);
+  if(level!=='good')(level==='lost'?lost:bad).push(d.name+' — '+label);
+ }
+ const panel=$('connectionAlert'),issues=[...lost,...bad];
+ panel.dataset.level=lost.length?'lost':bad.length?'bad':'good';
+ const headline=lost.length?'Connection fault':bad.length?'Connections incomplete':'All devices connected';
+ const details=issues.join('   •   ');
+ if($('connectionTitle').textContent!==headline)$('connectionTitle').textContent=headline;
+ if($('connectionDetail').textContent!==details)$('connectionDetail').textContent=details;
+ $('connectionIcon').textContent=issues.length?'!':'✓';
+}
 const online=location.protocol==='http:'&&location.hostname==='127.0.0.1';
 const headers={'X-K8':'__GATEWAY_TOKEN__','Content-Type':'application/json'};
-let config={"analyser": {"name": "Gas analyser", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false}, "plc": {"name": "WNA-4 PLC", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false, "pulseMs": null}, "flow": {"name": "Flow meter", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false, "pulseMs": null}, "server": {"name": "Modbus server", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false}},generation=-1,states={},serial=0;
+let config={"analyser": {"name": "Gas analyser", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false}, "plc": {"name": "WNA-4 PLC", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false, "pulseMs": null}, "flow": {"name": "Flow meter", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false, "pulseMs": null}, "server": {"name": "Modbus server", "ip": "127.0.0.1", "port": 502, "unit": 1, "plain": "", "enabled": false}},generation=-1,states={},serial=0,writingEnabled=false,requestBusy=false;
 const orderOptions=['','ABCD','BADC','CDAB','DCBA'].map(o=>'<option value="'+o+'">'+(o||'Select')+'</option>').join('');
 function connections(){
  $('message').textContent='';
- $('armed').checked=false;
+ $('armed').checked=writingEnabled;
  $('endpoints').replaceChildren();
  for(const [k,d] of Object.entries(config)){
 
@@ -425,6 +498,8 @@ function clearFeed(){
  feed={};writable={};stamp=0;paint();
 }
 async function request(settings){
+ if(!settings&&requestBusy)return;
+ requestBusy=true;
  const id=++serial;
  try{
   const response=await fetch(settings?'/config':'/state',{headers,signal:AbortSignal.timeout(3000),
@@ -443,21 +518,27 @@ async function request(settings){
   if(data.error){$('message').textContent=data.error;return}
   writable=data.writable||{};revision=data.revision;generation=data.generation;config=data.config;states=data.states;feed=data.tags;
   for(const k in states)if($(k+'status'))$(k+'status').textContent=states[k];
+  if(data.lastMaintenance===true){
+   lastServer=[config.server.ip,config.server.port,config.server.unit].join('/');
+   lastMaintenance=true;
+  }
   stamp=Object.keys(feed).length?Date.now():0;
+  writingEnabled=data.armed;
   $('mode').dataset.state=data.armed?'armed':data.active?'live':'';
   $('mode').textContent=data.armed?'Writes enabled':data.active?'Read only · Polling':'Read only · Stopped';
   notice(data.active?Object.keys(feed).length+' / '+data.total+' tags available':'Open Connections to configure devices');
-  if(settings)$('armed').checked=false;
-  if(settings)$('message').textContent=data.active?'Polling started. Check device status above.':'Polling stopped. Settings saved.';
+  if(settings)$('armed').checked=data.armed;
+  if(settings)$('message').textContent='Settings saved. Polling continues automatically.';
   paint();
 
  }catch{
   if(id!==serial)return;
   states=Object.fromEntries(Object.keys(config).map(k=>[k,'Disconnected']));
+  writingEnabled=false;
   $('mode').dataset.state='';
-  clearFeed();$('mode').textContent='DISCONNECTED';notice('Start the local gateway and reload');
+  clearFeed();$('mode').textContent='DISCONNECTED';notice('Gateway offline · Retrying automatically');
   for(const k in config)if($(k+'status'))$(k+'status').textContent='Disconnected';
- }
+ }finally{if(id===serial)requestBusy=false}
 }
 $('devices').onsubmit=e=>{
  e.preventDefault();
@@ -468,20 +549,20 @@ $('devices').onsubmit=e=>{
 $('save').onclick=()=>{
  if(!$('devices').reportValidity())return;
  const data=formConfig();
- if(online)return request({config:data,active:false});
+ if(online)return;
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
  a.download='wna4-connections.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-$('stop').onclick=()=>request({config,active:false});
+
 draw('main menu');
 if(online){
- request().then(()=>{if(location.hash==='#connections')connections()});setInterval(()=>request(),1500);
+ request().then(()=>{if(location.hash==='#connections')connections()});setInterval(()=>request(),1000);
 
 }else{
  $('intro').textContent='Open Start Live.cmd in the project folder to save settings and connect. This file preview can export settings only.';
- $('start').hidden=$('stop').hidden=true;$('save').textContent='Export settings';
+ $('start').hidden=true;$('save').hidden=false;$('save').textContent='Export settings';
  notice('Run Start Live.cmd to connect');
 }
 </script></html>

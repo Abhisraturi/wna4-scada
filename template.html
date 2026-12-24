@@ -10,23 +10,19 @@
 <nav aria-label="Main"></nav>
 <div class="tools"><button id="source" onclick="connections()">Connections</button><button id="expand" aria-label="Full screen" title="Full screen"></button></div>
 </div></header>
+<div id="maintenanceAlert" role="alert" hidden><div class="wrap"><span class="warningMark" aria-hidden="true">!</span><div><strong id="maintenanceTitle"></strong><div id="maintenanceDetail"></div></div></div></div>
 <main class="wrap">
+<div id="connectionAlert" role="status"><b id="connectionIcon"></b><strong id="connectionTitle"></strong><span id="connectionDetail"></span></div>
+<div id="sendResult" role="status" hidden></div>
 <section class="hero">
 <div id="art" aria-hidden="true"></div>
 <div class="copy"><div class="eyebrow"><span></span> WNA-4 &nbsp; / &nbsp; Emissions monitoring</div>
 <h1 id="heading">Stack overview</h1>
-<div class="meta"><strong id="mode">Read only · Stopped</strong><span id="notice" role="status">No equipment connected</span></div></div>
+<div class="meta"><strong id="mode">Connecting</strong><span id="notice" role="status">No equipment connected</span></div></div>
 </section>
 <div id="screen"></div>
 <div class="foot"><span id="security"></span><time id="clock"></time></div>
 </main>
-<dialog id="change" aria-labelledby="changeTitle">
-<form id="changeForm">
-<h2 id="changeTitle"></h2><p id="destination"></p><p id="changeInfo"></p>
-<label id="numberLine">New value <input id="entry" type="number" required min="-2147480000" max="2147480000" step="0.01"></label>
-<p id="sendResult" role="status"></p>
-<footer><button type="button" id="cancel">Cancel</button><button id="send" type="submit">Confirm write</button></footer>
-</form></dialog>
 /*CONNECTIONS*/
 <script>
 'use strict';

@@ -22,13 +22,17 @@ def web(root):
             device=dict(ip='127.0.0.1',port=port,unit=1,plain='ABCD',swapped='CDAB')
             values,failed=live.modbus(k,device)
             assert not failed and all(type(v)==bool or v in (11.25,13.25,15.25) for v in values.values())
-        server.gateway=live.Gateway()
+        server.gateway=live.Gateway(offline=True)
+        server.gateway.config=live.defaults()
+        server.gateway.active=True
         server.token='test'
         server.host='127.0.0.1:'+str(start(server))
         for device in ['analyser','plc','server','flow']:
             threading.Thread(target=server.gateway.worker,args=(device,),daemon=True).start()
         subprocess.run(['node','test.cjs','http://'+server.host+'/?project=wna4',str(port),str(start(settings)),str(start(meter)),str(start(plc))],check=True)
-        assert live.Gateway().config['analyser']['port']==port
+        restarted=live.Gateway()
+        assert restarted.config['analyser']['port']==port and restarted.active and not restarted.armed
+        assert all(d['enabled'] for d in restarted.config.values())
         assert Device.writes==[(16,105,2),(15,3,1),(15,0,2),(5,44,65280),(5,44,0)],Device.writes
         assert Meter.writes==[(15,3,1),(15,3,1)] and Meter.coils[3] is False
         settings.shutdown()

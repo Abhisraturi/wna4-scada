@@ -1,52 +1,91 @@
-let writable={},revision=0,pending=null,sending=false;
-function editControl(i){
- const tag=i.tag||i.links.value;
- const rule=writable[tag];
- if(!rule||sending)return;
- const device=config[rule.device], numeric=rule.kind==='number',pulse=rule.kind==='pulse';
+let writable={},revision=0,sending=false,editing=null;
+let lastMaintenance=null,lastServer='',messageTimer;
+function result(text,kind){
+ clearTimeout(messageTimer);
+ const el=$('sendResult');
+ el.hidden=false;el.dataset.kind=kind;el.textContent=text;
+ if(kind==='ok')messageTimer=setTimeout(()=>{el.hidden=true},6500);
+}
+function prepare(i){
+ const tag=i.tag||i.links.value,rule=writable[tag];
+ if(!rule||sending)return null;
  const expected={[tag]:feed[tag]};
  if(rule.kind==='mode'){
   for(const key of ['Stack_Flow_Meter_Validation_Bit','Stack_Flow_Measure_Mode'])expected[key]=feed[key];
  }
- pending={tag,expected,generation,revision,value:pulse?true:!feed[tag],kind:rule.kind,feedback:i.links?.upColor};
- $('changeTitle').textContent=numeric?'Edit '+tag:i.label;
- $('destination').textContent=device.name+' • '+device.ip+':'+device.port+' • Unit '+device.unit+' • '+(numeric?'Register ':'Coil ')+rule.address;
- $('numberLine').hidden=!numeric;
- $('entry').disabled=!numeric;
- $('entry').value=numeric?feed[tag].toFixed(i.digits):'';
- $('changeInfo').textContent=numeric?'Current value '+$('entry').value+' • '+device.plain:
-   pulse?tag+' • '+device.pulseMs+' ms pulse. '+(pending.feedback?'Feedback: '+pending.feedback:'No separate feedback is mapped.'):
-   tag+' • '+(feed[tag]?'ON → OFF':'OFF → ON')+(rule.kind==='mode'?'. The other flow mode will be cleared.':'');
- $('sendResult').textContent='';
- $('send').hidden=false;
- $('cancel').textContent='Cancel';
- $('change').showModal();
- if(numeric)$('entry').select();else $('cancel').focus();
+ return {tag,expected,generation,revision,value:rule.kind==='pulse'?true:!feed[tag],kind:rule.kind,feedback:i.links?.upColor,label:i.label||tag};
 }
-$('change').oncancel=e=>{if(sending)e.preventDefault()};
-$('cancel').onclick=()=>$('change').close();
-$('changeForm').onsubmit=async e=>{
- e.preventDefault();
- if(!pending||sending||$('send').hidden)return;
- const op=pending;
- if(op.kind==='number')op.value=$('entry').valueAsNumber;
- sending=true;
- $('send').disabled=$('cancel').disabled=true;
- $('entry').disabled=true;
- $('sendResult').textContent='Waiting for device response…';
+function bindField(el){
+ el.inputMode='decimal';
+ el.onfocus=()=>{
+  const op=prepare(el.item);
+  if(!op)return;
+  editing={el,op,initial:el.value};el.select();
+ };
+ el.onblur=()=>{if(editing?.el===el){editing=null;paint()}};
+ el.onkeydown=e=>{
+  if(e.key==='Escape'){el.blur();return}
+  if(e.key!=='Enter'||e.repeat||editing?.el!==el)return;
+  e.preventDefault();
+  const {op,initial}=editing;
+  const raw=el.value.trim();
+  if(!/^[+-]?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw)){
+   result('Enter a number with up to two decimal places.','error');return;
+  }
+  op.value=Number(raw);
+  el.blur();
+  if(Number(initial)!==op.value)sendCommand(op);
+ };
+}
+function editControl(i){sendCommand(prepare(i))}
+async function sendCommand(op){
+ if(!op||sending)return;
+ if(!writable[op.tag]||op.generation!==generation||op.revision!==revision||
+    Object.keys(op.expected).some(k=>feed[k]!==op.expected[k])){
+  result('Reading changed or connection lost. No command sent.','error');return;
+ }
+ sending=true;paint();
+ result('Sending · '+op.label,'waiting');
  try{
-  const response=await fetch('/write',{headers,method:'POST',body:JSON.stringify(op),signal:AbortSignal.timeout(20000)});
+  const response=await fetch('/write',{headers,method:'POST',body:JSON.stringify(op),signal:AbortSignal.timeout(25000)});
   const data=await response.json();
   if(!data.ok)throw Error(data.error||'No acknowledgement');
-  $('sendResult').textContent=op.kind==='pulse'?'Pulse acknowledged and released. '+(op.feedback?'Check the feedback indicator for process status.':'Mode is unconfirmed.'):'Write verified by device readback.';
+  result(op.label+' · '+(op.kind==='pulse'?'Pulse released. '+(op.feedback?'Check device feedback.':'No mode feedback available.'):'Device readback verified.'),'ok');
  }catch(err){
-  $('sendResult').textContent=err.name==='Error'?err.message:'Result unknown. Check device state before retrying.';
+  result(op.label+' · '+(err.name==='Error'?err.message:'Result unknown. Check the device before retrying.'),'error');
  }finally{
-  $('send').hidden=true;
-  $('cancel').textContent='Close';
-  $('send').disabled=$('cancel').disabled=false;
-  sending=false;pending=null;
-  request();
+  writable={};sending=false;paint();request();
  }
-};
-
+}
+function quality(key){
+ const status=states[key]||(online?'Connecting':'Preview');
+ if(/^\d+ read$/.test(status))return ['good','Connected'];
+ if(['Connecting','Disabled','Preview','Set float order'].includes(status)||status.includes('unavailable'))return ['bad',status];
+ return ['lost',status];
+}
+function paintAlerts(){
+ const device=config.server,source=[device.ip,device.port,device.unit].join('/');
+ if(lastServer!==source){lastMaintenance=null;lastServer=source}
+ const current=feed.Maintaince_2;
+ if(typeof current==='boolean')lastMaintenance=current;
+ const alert=$('maintenanceAlert');
+ const uncertain=current==null&&lastMaintenance===true;
+ alert.hidden=!(current===true||uncertain);
+ document.body.classList.toggle('maintaining',!alert.hidden);
+ alert.classList.toggle('uncertain',uncertain);
+ const title=uncertain?'Maintenance last seen active':'Maintenance mode active';
+ if($('maintenanceTitle').textContent!==title)$('maintenanceTitle').textContent=title;
+ $('maintenanceDetail').textContent=uncertain?'Outlet feedback lost · Verify device state':'Stack outlet · Maintenance feedback ON';
+ const bad=[],lost=[];
+ for(const [key,d] of Object.entries(config)){
+  const [level,label]=quality(key);
+  if(level!=='good')(level==='lost'?lost:bad).push(d.name+' — '+label);
+ }
+ const panel=$('connectionAlert'),issues=[...lost,...bad];
+ panel.dataset.level=lost.length?'lost':bad.length?'bad':'good';
+ const headline=lost.length?'Connection fault':bad.length?'Connections incomplete':'All devices connected';
+ const details=issues.join('   •   ');
+ if($('connectionTitle').textContent!==headline)$('connectionTitle').textContent=headline;
+ if($('connectionDetail').textContent!==details)$('connectionDetail').textContent=details;
+ $('connectionIcon').textContent=issues.length?'!':'✓';
+}

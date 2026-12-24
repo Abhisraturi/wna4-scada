@@ -1,10 +1,10 @@
 const online=location.protocol==='http:'&&location.hostname==='127.0.0.1';
 const headers={'X-K8':'__GATEWAY_TOKEN__','Content-Type':'application/json'};
-let config=/*DEFAULTS*/,generation=-1,states={},serial=0;
+let config=/*DEFAULTS*/,generation=-1,states={},serial=0,writingEnabled=false,requestBusy=false;
 const orderOptions=['','ABCD','BADC','CDAB','DCBA'].map(o=>'<option value="'+o+'">'+(o||'Select')+'</option>').join('');
 function connections(){
  $('message').textContent='';
- $('armed').checked=false;
+ $('armed').checked=writingEnabled;
  $('endpoints').replaceChildren();
  for(const [k,d] of Object.entries(config)){
 
@@ -39,6 +39,8 @@ function clearFeed(){
  feed={};writable={};stamp=0;paint();
 }
 async function request(settings){
+ if(!settings&&requestBusy)return;
+ requestBusy=true;
  const id=++serial;
  try{
   const response=await fetch(settings?'/config':'/state',{headers,signal:AbortSignal.timeout(3000),
@@ -57,21 +59,27 @@ async function request(settings){
   if(data.error){$('message').textContent=data.error;return}
   writable=data.writable||{};revision=data.revision;generation=data.generation;config=data.config;states=data.states;feed=data.tags;
   for(const k in states)if($(k+'status'))$(k+'status').textContent=states[k];
+  if(data.lastMaintenance===true){
+   lastServer=[config.server.ip,config.server.port,config.server.unit].join('/');
+   lastMaintenance=true;
+  }
   stamp=Object.keys(feed).length?Date.now():0;
+  writingEnabled=data.armed;
   $('mode').dataset.state=data.armed?'armed':data.active?'live':'';
   $('mode').textContent=data.armed?'Writes enabled':data.active?'Read only · Polling':'Read only · Stopped';
   notice(data.active?Object.keys(feed).length+' / '+data.total+' tags available':'Open Connections to configure devices');
-  if(settings)$('armed').checked=false;
-  if(settings)$('message').textContent=data.active?'Polling started. Check device status above.':'Polling stopped. Settings saved.';
+  if(settings)$('armed').checked=data.armed;
+  if(settings)$('message').textContent='Settings saved. Polling continues automatically.';
   paint();
 
  }catch{
   if(id!==serial)return;
   states=Object.fromEntries(Object.keys(config).map(k=>[k,'Disconnected']));
+  writingEnabled=false;
   $('mode').dataset.state='';
-  clearFeed();$('mode').textContent='DISCONNECTED';notice('Start the local gateway and reload');
+  clearFeed();$('mode').textContent='DISCONNECTED';notice('Gateway offline · Retrying automatically');
   for(const k in config)if($(k+'status'))$(k+'status').textContent='Disconnected';
- }
+ }finally{if(id===serial)requestBusy=false}
 }
 $('devices').onsubmit=e=>{
  e.preventDefault();
@@ -82,20 +90,20 @@ $('devices').onsubmit=e=>{
 $('save').onclick=()=>{
  if(!$('devices').reportValidity())return;
  const data=formConfig();
- if(online)return request({config:data,active:false});
+ if(online)return;
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
  a.download='wna4-connections.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-$('stop').onclick=()=>request({config,active:false});
+
 draw('main menu');
 if(online){
- request().then(()=>{if(location.hash==='#connections')connections()});setInterval(()=>request(),1500);
+ request().then(()=>{if(location.hash==='#connections')connections()});setInterval(()=>request(),1000);
 
 }else{
  $('intro').textContent='Open Start Live.cmd in the project folder to save settings and connect. This file preview can export settings only.';
- $('start').hidden=$('stop').hidden=true;$('save').textContent='Export settings';
+ $('start').hidden=true;$('save').hidden=false;$('save').textContent='Export settings';
  notice('Run Start Live.cmd to connect');
 }
 </script></html>

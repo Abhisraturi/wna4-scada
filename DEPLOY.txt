@@ -1,4 +1,4 @@
-WNA-4 stack analyser | Windows x64 | v1.0.0
+WNA-4 stack analyser | Windows x64 | v1.1.0
 
 1. Extract the entire ZIP into a local folder on the customer's workstation.
    No JMobile, Python, GitHub login or Internet connection is required to run it.
@@ -6,8 +6,8 @@ WNA-4 stack analyser | Windows x64 | v1.0.0
 2. Double-click WNA4.exe. Keep its console open and use the local browser at
    http://127.0.0.1:8765/ on the same workstation.
 3. Open Connections and review the IP, port and unit ID for each device.
-   A bundled site-defaults.json, when present, pre-fills only the gas analyser IP
-   on first use. Saved settings take priority on subsequent starts.
+   A bundled site-defaults.json, when present, starts reads for each listed
+   device immediately. Saved settings take priority on subsequent starts.
    For a generic package, replace loopback placeholders with site addresses.
 4. Select only the devices being used. Confirm float order against the instrument
    settings. The gas analyser is read-only over Modbus TCP, FC04, base 1.
@@ -20,7 +20,10 @@ WNA-4 stack analyser | Windows x64 | v1.0.0
    Verify command mappings, pulse timing, interlocks and release behavior on site
    before use. Do not enable commands on an unverified system.
    Auto-calibration is disabled. No historical recording is included.
-7. Stop polling before closing the console. Closing a browser tab alone does
+   Buttons send immediately without confirmation. Enter sends numeric edits.
+   Escape cancels an edit. A large amber banner indicates maintenance.
+   Red identifies connection loss. Amber identifies incomplete readings.
+7. Reads retry until the gateway closes. Closing a browser tab alone does
    not stop the gateway. Settings persist per Windows user in
    %LOCALAPPDATA%\WNA4-SCADA\wna4-connections.json.
    For updates, stop the gateway, extract the new build to a fresh folder and

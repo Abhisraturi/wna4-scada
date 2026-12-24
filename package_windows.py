@@ -21,8 +21,10 @@ def package(name,site=False):
         archive.write('DEPLOY.txt')
         archive.write(Path(sys.base_prefix)/'LICENSE.txt','Python-LICENSE.txt')
         if site:
-            address=ipaddress.IPv4Address(json.loads(Path('site-defaults.json').read_text())['analyser_ip'])
-            archive.writestr('site-defaults.json',json.dumps({'analyser_ip':str(address)}))
+            site=json.loads(Path('site-defaults.json').read_text(encoding='utf-8-sig'))
+            settings={key:str(ipaddress.IPv4Address(site[key])) for key in
+                      ('analyser_ip','plc_ip','flow_ip','server_ip') if key in site}
+            archive.writestr('site-defaults.json',json.dumps(settings))
     with tempfile.TemporaryDirectory() as temp:
         with zipfile.ZipFile(path) as archive:
             archive.extractall(temp)

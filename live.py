@@ -65,8 +65,6 @@ def validate(data,active=False):
             raise ValueError('Invalid unit ID')
         if item['plain'] not in ORDERS:
             raise ValueError('Invalid byte order')
-        if active and k!='plc' and item['enabled'] is True and not item['plain']:
-            raise ValueError(d['name']+' needs verified float order')
         d.update(ip=str(ip),port=item['port'],unit=item['unit'],enabled=item['enabled'] is True,
                  plain=item['plain'])
     return result
@@ -101,6 +99,9 @@ def modbus(key,d):
             else:
                 if fmt!='float': raise ValueError('Unsupported register format')
                 order=d['plain']
+                if not order:
+                    failed.append(tag)
+                    continue
                 value=struct.unpack('>f',bytes(body[2+'ABCD'.index(c)] for c in order))[0]
                 if math.isfinite(value):
                     values[tag]=value
@@ -109,25 +110,34 @@ def modbus(key,d):
     return values,failed
 
 class Gateway:
-    def __init__(self):
+    def __init__(self,offline=False):
         self.lock=threading.Lock()
         self.write_lock=threading.Lock()
         self.armed=False
         self.revision=0
         profile=Path(sys.executable).parent/'site-defaults.json' if getattr(sys,'frozen',False) else ROOT/'site-defaults.json'
         saved=json.loads(CFG.read_text(encoding='utf-8-sig')) if CFG.exists() else {}
-        if 'analyser' not in saved and profile.exists():
-            analyser=defaults()['analyser']
-            analyser['ip']=json.loads(profile.read_text(encoding='utf-8-sig'))['analyser_ip']
-            saved['analyser']=analyser
+        if profile.exists():
+            site=json.loads(profile.read_text(encoding='utf-8-sig'))
+            for key,device in defaults().items():
+                if key not in saved and key+'_ip' in site:
+                    device.update(ip=site[key+'_ip'],enabled=True)
+                    saved[key]=device
         self.config=validate(saved)
-        self.active=False
+        self.active=not offline
+        self.refresh={key:threading.Event() for key in DEVICES}
         self.generation=0
         self.results={}
+        self.last_maintenance=None
 
-    def change(self,data,active,armed=False):
-        config=validate(data,active)
-        if active and armed:
+    def change(self,data,armed=False):
+        config=validate(data)
+        if not any(d['enabled'] for d in config.values()):
+            raise ValueError('Select at least one device.')
+        if armed:
+            for key,d in config.items():
+                if key!='plc' and d['enabled'] and not d['plain']:
+                    raise ValueError(d['name']+' needs verified float order before enabling writes')
             addresses=[(d['ip'],d['port'],d['unit']) for d in config.values() if d['enabled']]
             if len(addresses)!=len(set(addresses)):
                 raise ValueError('Use distinct Modbus endpoints or unit IDs for writes.')
@@ -135,11 +145,14 @@ class Gateway:
             tmp=CFG.with_suffix('.tmp')
             tmp.write_text(json.dumps(config,indent=2))
             tmp.replace(CFG)
-            self.armed=active and armed
+            self.armed=armed
+            if any(self.config['server'][k]!=config['server'][k] for k in ('ip','port','unit')):
+                self.last_maintenance=None
             self.config=config
-            self.active=active
             self.generation+=1
             self.results.clear()
+            for event in self.refresh.values():
+                event.set()
 
     def flow_ready(self):
         if not self.config['server']['enabled'] or not self.config['server']['unit']:
@@ -172,7 +185,6 @@ class Gateway:
                 if key=='flow' and not self.flow_ready():
                     raise ValueError('Check validation mode and live flow feedback')
                 self.revision+=1
-                self.results.pop(key,None)
             try:
                 if key=='flow':
                     commands.verify_flow_mode(self.config['server'],receive)
@@ -184,30 +196,38 @@ class Gateway:
                 with self.lock:
                     self.revision+=1
                     self.results.pop(key,None)
+                    self.refresh[key].set()
         finally:
             self.write_lock.release()
 
     def worker(self,key):
         while True:
+            self.refresh[key].clear()
             with self.lock:
                 config=self.config[key]
                 generation=self.generation
                 revision=self.revision
                 enabled=self.active and config['enabled']
             if not enabled:
-                time.sleep(.3)
+                self.refresh[key].wait(2)
                 continue
             start=time.monotonic()
             try:
                 values,failed=modbus(key,config)
                 status=f'{len(values)} read'+(f', {len(failed)} unavailable' if failed else '')
+                if key!='plc' and not config['plain']:
+                    status='Set float order'
             except Exception as e:
                 values={}
-                status=str(e)[:80] if isinstance(e,ValueError) else type(e).__name__
+                status=('Timeout' if isinstance(e,TimeoutError) else
+                        'Connection refused' if isinstance(e,ConnectionRefusedError) else
+                        'Unreachable' if isinstance(e,OSError) else 'Invalid response')
             with self.lock:
                 if generation==self.generation and revision==self.revision:
                     self.results[key]=(start,status,values)
-            time.sleep(2)
+                    if 'Maintaince_2' in values:
+                        self.last_maintenance=values['Maintaince_2']
+            self.refresh[key].wait(2)
 
     def snapshot(self):
         with self.lock:
@@ -228,7 +248,7 @@ class Gateway:
                         states[k]=status
                         tags.update(values)
             writable={}
-            if self.armed:
+            if self.armed and self.revision%2==0:
                 for tag,reg in {**WRITABLE,**PULSES,**FLOW_PULSES}.items():
                     key=destination(tag)
                     d=self.config[key]
@@ -241,7 +261,7 @@ class Gateway:
                     if tag in MODES and not all(m in tags for m in MODES):
                         continue
                     writable[tag]=dict(device=key,address=reg,kind='pulse' if key!='server' else 'number' if tag in VALUES else 'mode' if tag in MODES else 'toggle')
-            return dict(writable=writable,revision=self.revision,armed=self.armed,total=len(FEEDBACK),states=states,tags=tags,active=self.active,generation=self.generation,config=self.config)
+            return dict(lastMaintenance=self.last_maintenance,writable=writable,revision=self.revision,armed=self.armed,total=len(FEEDBACK),states=states,tags=tags,active=self.active,generation=self.generation,config=self.config)
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
@@ -253,7 +273,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Frame-Options','DENY')
         self.send_header('Content-Length',str(len(content)))
         self.end_headers()
-        self.wfile.write(content)
+        try:
+            self.wfile.write(content)
+        except ConnectionError:
+            pass
     def do_GET(self):
         if self.headers.get('Host')!=self.server.host:
             return self.send_error(403)
@@ -275,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/write':
                 self.server.gateway.write(data)
                 return self.reply({'ok':True})
-            self.server.gateway.change(data['config'],data['active'] is True,data.get('armed') is True)
+            self.server.gateway.change(data['config'],data.get('armed') is True)
             self.reply(self.server.gateway.snapshot())
         except OSError:
             self.reply(dict(error='Communication failed. Check device state before retrying.'))
@@ -297,7 +320,7 @@ if __name__=='__main__':
         with LocalServer(('127.0.0.1',0),Handler) as test:
             test.host='127.0.0.1:'+str(test.server_port)
             test.token=secrets.token_hex(24)
-            test.gateway=Gateway()
+            test.gateway=Gateway(offline=True)
             threading.Thread(target=test.serve_forever,daemon=True).start()
             client=http.client.HTTPConnection(test.host,timeout=5)
             client.request('GET','/?project=wna4')
