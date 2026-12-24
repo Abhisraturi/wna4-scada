@@ -118,18 +118,13 @@ class Gateway:
         self.revision=0
         profile=Path(sys.executable).parent/'site-defaults.json' if getattr(sys,'frozen',False) else ROOT/'site-defaults.json'
         saved=json.loads(CFG.read_text(encoding='utf-8-sig')) if CFG.exists() else {}
-        self.site_header=b''
+        self.images={}
         if profile.exists():
             site=json.loads(profile.read_text(encoding='utf-8-sig'))
-            if site.get('end_user') and site.get('commissioned_by'):
-                def logo(key,mime):
-                    data=site.get(key)
-                    return f'<img alt="" src="data:image/{mime};base64,{escape(data)}">' if data else ''
-                self.site_header=('<div class="siteBand"><div class="wrap">'
-                    f'<div class="party">{logo("end_logo","png")}<div><small>End user</small>{escape(site["end_user"])}</div></div>'
-                    '<div>WNA-4 · Stack analyser &amp; flow<small>N₂O · NO · NO₂ · Stack flow</small></div>'
-                    f'<div class="party"><div><small>Developed and commissioned by</small>{escape(site["commissioned_by"])}</div>{logo("vendor_logo","svg+xml")}</div>'
-                    '</div></div>').encode()
+            for marker,key,mime,alt in [('LEFT','end_logo','png','DMSL'),('RIGHT','vendor_logo','svg+xml','ABB'),('PHOTO','banner_jpeg','jpeg','')]:
+                if site.get(key):
+                    self.images[f'<!--{marker}-->'.encode()]=(
+                        f'<img alt="{alt}" src="data:image/{mime};base64,{escape(site[key])}">'.encode())
             for key,device in defaults().items():
                 if key not in saved and key+'_ip' in site:
                     device.update(ip=site[key+'_ip'],enabled=True)
@@ -311,7 +306,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({'app':'wna4'})
         if self.path.split('?')[0] in ('/','/Analyser.html','/index.html'):
             page=(ROOT/'Analyser.html').read_bytes().replace(b'__GATEWAY_TOKEN__',self.server.token.encode())
-            return self.reply(page.replace(b'<!--SITE-->',self.server.gateway.site_header))
+            for marker,image in self.server.gateway.images.items():
+                page=page.replace(marker,image)
+            return self.reply(page)
         if self.path=='/state' and self.headers.get('X-K8')==self.server.token:
             return self.reply(self.server.gateway.snapshot())
         self.send_error(404)

@@ -73,7 +73,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await click('Collapse navigation');await click('Expand navigation');
  await click('Values');
  if(process.argv[2])assert.equal(await p.locator('#screen input:read-only').count(),0);
- await click('Validation');await click('Overview');await click('Flow drift');await click('Overview');
+ for(const [button,title] of [['Validation','VALIDATION'],['Overview','MAIN MENU'],['Flow drift','DRIFT VALIDATION'],['Values','VALUES']]){
+   await click(button);assert.equal(await p.locator('#pageTitle').innerText(),title);
+ }
+ await click('Overview');
  assert.deepEqual(errors,[]);console.log('Browser checks passed')
  }finally{await browser.close()}
 })()

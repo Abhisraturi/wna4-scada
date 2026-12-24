@@ -1,4 +1,4 @@
-WNA-4 stack analyser | Windows x64 | v1.2.0
+WNA-4 stack analyser | Windows x64 | v1.2.1
 
 1. Extract the entire ZIP into a local folder on the customer's workstation.
    No JMobile, Python, GitHub login or Internet connection is required to run it.

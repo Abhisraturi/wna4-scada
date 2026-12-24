@@ -39,8 +39,8 @@ for(const [id,label,key] of sections){
  btn.onclick=()=>{draw(id);if(innerWidth<=760)foldMenu(true)};
  document.querySelector('nav').append(btn);
 }
-$('source').innerHTML=icon('connect')+'Connections';
-$('expand').innerHTML=icon('full');
+$('source').innerHTML=icon('connect')+'<span>Connections</span>';
+$('expand').innerHTML=icon('full')+'<span>Full screen</span>';
 $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('Full screen unavailable in this browser')}};
 $('security').innerHTML=icon('lock',15)+'Auto-calibration disabled';
 function tick(){$('clock').innerHTML=icon('clock',15)+new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
@@ -63,6 +63,7 @@ const valuesRows=['NO cylinder','N₂O low · 20–30%','N₂O mid · 50–60%',
 function draw(name){
  editing=null;
  page=name;
+ document.title=$('pageTitle').textContent=name.toUpperCase();
  $('heading').textContent=sections.find(s=>s[0]===name)[3];
  for(const btn of document.querySelectorAll('nav button')){
   if(btn.dataset.page===name)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
